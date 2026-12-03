@@ -352,8 +352,9 @@ PROJECTS = [
         when=None, year="2026", org="Physics 4BL final project, with Shareef Aliu",
         cats=["power", "course"],
         tools=["KiCad", "BSS138 MOSFETs", "1N4007 diodes", "PWM", "Analog Discovery 2"],
-        cover="sst-board.jpg",
+        cover="sst-board-top.jpg",
         images=[
+            ("sst-board-top.jpg", "Top view of the finished converter on perfboard"),
             ("sst-board.jpg", "The converter, built on perfboard, with screw terminals for input and output"),
             ("sst-rectifier-schematic.png", "Rectifier stage from the KiCad schematic: switch, isolation transformer, 1N4007 bridge, 330 µF filter capacitor and power LED"),
             ("sst-rectifier-scope.jpg", "Rectifier on the Analog Discovery 2: the 5 V AC input in yellow and the rectified DC output in blue"),
