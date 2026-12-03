@@ -20,6 +20,9 @@ ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 from projects import PROJECTS, CATEGORIES  # noqa: E402
 
+# Highest-rated projects first; projects with the same rating keep their order in projects.py.
+PROJECTS = sorted(PROJECTS, key=lambda p: -p.get("rank", 3))
+
 try:
     from PIL import Image
 except ImportError:  # the site still builds without Pillow
@@ -32,7 +35,7 @@ LINKEDIN = "https://linkedin.com/in/wesleyhon"
 GITHUB = "https://github.com/honwesley"
 RESUME = "assets/docs/Wesley_Hon_Resume.pdf"
 DEVPOST = "https://devpost.com/software/cpr-trainer-a9olkm"
-FEATURED = ["pendubot", "dc-microgrid-nmpc", "actuator-testbench", "baja-daq"]
+FEATURED = [p["slug"] for p in PROJECTS[:4]]  # the four highest-rated projects
 DEFAULT_DESC = "Engineering portfolio of Wesley Hon: power electronics, controls, embedded hardware and PCB design."
 
 
@@ -47,7 +50,7 @@ CSS_V, JS_V = _ver("styles.css"), _ver("main.js")
 # Images that are drawings, schematics or plots: shown whole on a paper sheet instead of cropped.
 CONTAIN = ("schematic", "block", "buckboost", "signet-cad", "pendubot", "brewbird",
            "smv", "peec-simulink", "baja-power", "baja-controls", "ee141-circuit")
-DARK = ("ee141", "ece131")  # dark MATLAB plots: shown whole on a dark well
+DARK = ("ee141", "ece131", "scope")  # dark MATLAB plots: shown whole on a dark well
 
 
 def fit(img):
@@ -320,7 +323,7 @@ def build_home():
     plate = [
         ("assets/img/testbench-model-2.jpg", "Drive motor and encoder on the eCVT actuator testbench", "eCVT actuator testbench", "projects/actuator-testbench.html"),
         ("assets/img/daq-board.jpg", "Assembled Baja controls and DAQ board", "Baja controls and DAQ board", "projects/baja-daq.html"),
-        ("assets/img/ozcan-pcb.jpg", "Heater and thermistor control PCB, drawn from its KiCad layout", "Heater control PCB, from the KiCad layout", "projects/heater-control-pcb.html"),
+        ("assets/img/ozcan-pcb-current.jpg", "Heater and thermistor control PCB, drawn from its KiCad layout", "Heater control PCB, from the KiCad layout", "projects/heater-control-pcb.html"),
     ]
     figs = "".join(
         f'<a class="plate-fig plate-{i + 1} fit-{fit(src)}" href="{href}">{pic(src, alt, "", sizes="(min-width: 960px) 30vw, 50vw", lazy=False, priority=(i == 0))}'
@@ -447,7 +450,8 @@ def build_project(idx):
     spec_html = "".join(f"<div><dt>{a}</dt><dd>{e(b)}</dd></div>" for a, b in spec)
     areas = cats_text(p) if "course" not in p["cats"] else ", ".join(CAT[c] for c in p["cats"])
     tools = "".join(f"<li>{e(t)}</li>" for t in p.get("tools", []))
-    docs = "".join(f'<li><a href="{root}assets/docs/{f}">{e(l)} <span>PDF</span></a></li>' for l, f in p.get("docs", []))
+    docs = "".join(f'<li><a href="{root}assets/docs/{f}"{"" if f.endswith(".pdf") else " download"}>{e(l)} <span>{"PDF" if f.endswith(".pdf") else f.rsplit(".", 1)[-1].upper().replace("KICAD_SCH", "SCH")}</span></a></li>'
+                   for l, f in p.get("docs", []))
 
     if p["cover"]:
         cover_alt = next((a for f, a in p["images"] if f == p["cover"]), p["title"])
@@ -550,7 +554,7 @@ def build_experience():
         <ul class="did">
           <li>Revising a Raspberry Pi HAT that drives three heaters and reads three thermistors: input protection and filtering, power routing fixes and connector changes from design review.</li>
         </ul>
-        <p class="t-link"><a href="projects/heater-control-pcb.html">Read the project write-up</a></p>
+        <p class="t-link"><a href="projects/heater-control-pcb.html">Heater control PCB</a><a href="projects/xvfa-automation.html">xVFA automation rig</a></p>
       </div>
     </li>
     <li>

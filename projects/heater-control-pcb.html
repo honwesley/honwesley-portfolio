@@ -11,7 +11,7 @@
 <meta property="og:title" content="Heater and thermistor control PCB — Wesley Hon">
 <meta property="og:description" content="A Raspberry Pi HAT that drives three heaters and reads three thermistors.">
 <meta property="og:url" content="https://honwesley.github.io/honwesley-portfolio/projects/heater-control-pcb.html">
-<meta property="og:image" content="https://honwesley.github.io/honwesley-portfolio/assets/img/ozcan-pcb.jpg">
+<meta property="og:image" content="https://honwesley.github.io/honwesley-portfolio/assets/img/ozcan-pcb-current.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
@@ -56,26 +56,26 @@
       <p class="p-short">A Raspberry Pi HAT that drives three heaters and reads three thermistors.</p>
       <dl class="spec-strip"><div><dt>When</dt><dd>November 2026 to present</dd></div><div><dt>Where</dt><dd>Ozcan Lab, UCLA</dd></div><div><dt>Role</dt><dd>Undergraduate researcher</dd></div></dl>
     </header>
-    <figure class="p-hero-fig"><div class="p-hero fit-board" style="view-transition-name: p-heater-control-pcb"><picture><source type="image/webp" srcset="../assets/img/ozcan-pcb-800.webp 800w, ../assets/img/ozcan-pcb.webp 1400w" sizes="(min-width: 1280px) 1200px, 100vw"><img src="../assets/img/ozcan-pcb.jpg" alt="Board layout rendered from the KiCad file: front copper in gold, back copper in blue" width="1400" height="1216" fetchpriority="high"></picture></div><figcaption><span class="idx">Fig. 1</span>Board layout rendered from the KiCad file: front copper in gold, back copper in blue</figcaption></figure>
+    <figure class="p-hero-fig"><div class="p-hero fit-board" style="view-transition-name: p-heater-control-pcb"><picture><source type="image/webp" srcset="../assets/img/ozcan-pcb-current-800.webp 800w, ../assets/img/ozcan-pcb-current.webp 1400w" sizes="(min-width: 1280px) 1200px, 100vw"><img src="../assets/img/ozcan-pcb-current.jpg" alt="Current layout, rendered from the KiCad file: front copper in gold, back copper in green, on a 65 × 56 mm Pi HAT outline" width="1400" height="1211" fetchpriority="high"></picture></div><figcaption><span class="idx">Fig. 1</span>Current layout, rendered from the KiCad file: front copper in gold, back copper in green, on a 65 × 56 mm Pi HAT outline</figcaption></figure>
     <div class="p-grid">
       <div class="p-content">
         <p class="p-summary">Powers three heaters and up to four LEDs from a Raspberry Pi. Heater A is a 10 × 10 mm pad held at 95 °C. Heaters B and C are 20 × 40 mm pads run at 40 to 95 °C.</p>
         
-        <section class="p-sec"><h2>How it works</h2><ul class="did"><li>GPIO-driven MOSFETs switch each heater. A pin set high at 3.3 V pulls the MOSFET to ground and current flows.</li><li>An ADS1115 ADC reads three thermistors and reports to the Pi over I2C.</li><li>A TPS56837 buck converts 15 V to 5.1 V for the Pi and LEDs, and an AP2114H LDO makes 3.3 V for heater A.</li><li>Headers for a TLC LED driver, with the LEDs mounted off-board.</li></ul></section><section class="p-sec"><h2>Revisions from design review</h2><ul class="did"><li>Added an RC filter and ESD clamp diode to each thermistor input.</li><li>Widened the Pi&#x27;s 5 V trace to at least 2 mm and rerouted it around Q3, which it had been running through.</li><li>Fixed a reversed MOSFET (Q4) and moved the heater pin from GPIO 29 to 13.</li><li>Upsized the TVS to an SMBJ18A, changed the thermistor connectors, and corrected the mounting holes to 2.7 mm.</li><li>Kept two layers, with extra decoupling to hold down voltage spikes.</li></ul></section>
+        <section class="p-sec"><h2>How it works</h2><ul class="did"><li>GPIO-driven MOSFETs switch each heater. A pin set high at 3.3 V pulls the MOSFET to ground and current flows. The switches are IRLML6344 N-channel MOSFETs on GPIO 5, 17 and 23, each with a 68 Ω gate resistor.</li><li>An ADS1115 ADC reads three thermistors and reports to the Pi over I2C.</li><li>A TPS56837H synchronous buck with a 3.3 µH, 10 A inductor converts 15 V to 5.1 V for the Pi and LEDs, and an AP2114H LDO makes 3.3 V for heater A. A jumper sets whether the board powers the Pi.</li><li>A TLC59208F LED driver runs four off-board LEDs through a 2 × 4 connector.</li><li>The 15 V input comes in through a 4 A fuse, a P-channel MOSFET for reverse-polarity protection and an SMBJ18A TVS.</li><li>The three heaters measured 98 Ω, 98 Ω and 9.8 Ω.</li></ul></section><section class="p-sec"><h2>Revisions from design review</h2><ul class="did"><li>Added an RC filter and ESD clamp diode to each thermistor input.</li><li>Widened the Pi&#x27;s 5 V trace to at least 2 mm and rerouted it around Q3, which it had been running through.</li><li>Fixed a reversed MOSFET (Q4) and moved the heater pin from GPIO 29 to 13.</li><li>Upsized the TVS to an SMBJ18A, changed the thermistor connectors, and corrected the mounting holes to 2.7 mm.</li><li>Kept two layers, with extra decoupling to hold down voltage spikes.</li></ul></section>
         
       </div>
       <aside class="p-aside" aria-label="Project details">
-        <h2>Tools</h2><ul class="toollist"><li>KiCad</li><li>ADS1115</li><li>TPS56837</li><li>AP2114H</li><li>MOSFET switching</li></ul>
+        <h2>Tools</h2><ul class="toollist"><li>KiCad</li><li>TPS56837H</li><li>AP2114H</li><li>ADS1115</li><li>TLC59208F</li><li>IRLML6344</li><li>Raspberry Pi 5</li></ul>
         
       </aside>
     </div>
   </div>
   
   <div class="wrap">
-    
+    <section class="figs" aria-labelledby="figs-h"><h2 id="figs-h" class="figs-h">Figures</h2><div class="fig-grid"><figure class="fig fit-board"><button class="shot" type="button" data-full="../assets/img/ozcan-pcb.jpg" aria-label="Enlarge figure 2: The earlier layout, before the design-review changes and re-route"><picture><source type="image/webp" srcset="../assets/img/ozcan-pcb-800.webp 800w, ../assets/img/ozcan-pcb.webp 1400w" sizes="(min-width: 960px) 600px, 100vw"><img src="../assets/img/ozcan-pcb.jpg" alt="The earlier layout, before the design-review changes and re-route" width="1400" height="1216" loading="lazy" decoding="async"></picture></button><figcaption><span class="idx">Fig. 2</span>The earlier layout, before the design-review changes and re-route</figcaption></figure></div></section>
     <nav class="prevnext" aria-label="More projects">
-      <a class="pn pn-previous" href="buck-boost.html"><span class="pn-text"><span class="pn-label">Previous</span><span class="pn-title">Buck–boost power stage study</span></span><span class="pn-img fit-contain"><picture><source type="image/webp" srcset="../assets/img/eoc-buckboost-800.webp 800w, ../assets/img/eoc-buckboost.webp 1400w" sizes="160px"><img src="../assets/img/eoc-buckboost.jpg" alt="" width="1400" height="787" loading="lazy" decoding="async"></picture></span></a>
-      <a class="pn pn-next" href="lumos.html"><span class="pn-text"><span class="pn-label">Next</span><span class="pn-title">LUMOS</span></span><span class="pn-img fit-cover"><picture><source type="image/webp" srcset="../assets/img/lumos-800.webp 800w, ../assets/img/lumos.webp 1050w" sizes="160px"><img src="../assets/img/lumos.jpg" alt="" width="1050" height="1400" loading="lazy" decoding="async"></picture></span></a>
+      <a class="pn pn-previous" href="signet.html"><span class="pn-text"><span class="pn-label">Previous</span><span class="pn-title">SIGNET robotic arm</span></span><span class="pn-img fit-board"><picture><source type="image/webp" srcset="../assets/img/signet-hand-800.webp 800w, ../assets/img/signet-hand.webp 872w" sizes="160px"><img src="../assets/img/signet-hand.jpg" alt="" width="872" height="1200" loading="lazy" decoding="async"></picture></span></a>
+      <a class="pn pn-next" href="supermileage-ui.html"><span class="pn-text"><span class="pn-label">Next</span><span class="pn-title">Supermileage driver UI board</span></span><span class="pn-img fit-contain"><picture><source type="image/webp" srcset="../assets/img/smv-schematic-800.webp 800w, ../assets/img/smv-schematic.webp 1287w" sizes="160px"><img src="../assets/img/smv-schematic.jpg" alt="" width="1287" height="910" loading="lazy" decoding="async"></picture></span></a>
     </nav>
   </div>
 </article>

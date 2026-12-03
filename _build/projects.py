@@ -3,10 +3,12 @@ Each project becomes its own page at projects/<slug>.html.
 
 Fields
   slug, title, short (one line for the tile), when, year, org, role, status
+  rank      significance out of 10 (halves are fine). Projects are listed highest first (ties keep
+            the order in this file), and the top four are featured on the home page. Not shown on the site.
   cats      filter categories (see CATEGORIES)
   tools     list of tools/tech
   cover     image used on the tile and as the page hero (assets/img/...)
-  images    [(file, alt), ...] gallery; the first three also cycle on the tile hover
+  images    [(file, alt), ...] gallery, shown as numbered figures on the project page
   video     optional mp4 in assets/video
   summary   opening paragraph
   sections  [{"h": heading, "p": text | "list": [...] | "ol": [(bold, text)] | "dl": [(term, text)]}]
@@ -27,7 +29,34 @@ CATEGORIES = [
 
 PROJECTS = [
     dict(
-        slug="pendubot", title="Underactuated Pendubot", size="xl", sim=True,
+        slug="xvfa-automation", rank=9, title="xVFA assay automation rig", size="l",
+        short="A Raspberry Pi rig that dispenses, indexes and checks each step of a vertical flow assay with a camera.",
+        when=None, year="2026", org="Ozcan Lab, UCLA", role="Undergraduate researcher", status="In design",
+        cats=["embedded", "pcb", "mech"],
+        tools=["Raspberry Pi 5", "TMC2209", "NEMA 8 steppers", "ADS1115", "Camera Module 3", "Force-sensing resistor"],
+        cover=None,
+        images=[],
+        summary="Design for a rig that runs an xVFA assay on its own. A stepper-driven pusher presses syringe plungers to dispense running buffer and sample, a five-position carousel brings the next syringe under the pusher, and a camera confirms that each fluid has absorbed into the cartridge before the next step starts. A Raspberry Pi 5 runs the sequence.",
+        sections=[
+            {"h": "How it works", "list": [
+                "A NEMA 8 linear stepper on a 2 mm-lead screw drives the pusher: 0.01 mm per full step, about 0.6 µL on a 3 mL syringe, and finer with microstepping.",
+                "A force-sensing resistor at the pusher tip detects first contact with each plunger, so every dispense is measured from contact whatever the fill height. It also catches jams and bottom-out. An ADS1115 reads it, since the Pi has no analog inputs.",
+                "The carousel indexes 72° per position on a direct-drive NEMA 8 stepper at 1/16 microstepping, which avoids gearbox backlash. An optical interrupter gives it a home position at power-up; after that, its position is tracked by step count.",
+                "A Camera Module 3 Wide views the cartridge inlet through a fold mirror, so it can sit beside the pusher axis. Fixed white and 525 nm green LEDs light the inlet the same way every time, so absorption is checked by comparing frames; 525 nm matches gold nanoparticle absorption.",
+                "TMC2209 drivers set current and microstepping over UART, run quietly, and can sense motor load with StallGuard."]},
+            {"h": "Safety and interlocks", "list": [
+                "Limit switches home the pusher at the top of its travel and stop it before it can drive into the syringe or cartridge.",
+                "A cartridge-present switch: no run starts and nothing dispenses unless a cartridge is seated.",
+                "A lid switch stops motion when the lid opens and confirms the enclosure is light-tight.",
+                "A start/abort button and status LED, so a run needs no computer or display."]},
+            {"h": "Power and the board", "list": [
+                "A single 12 V, 3 A input feeds the motor drivers, and a 5 A step-down regulator makes 5 V for the Pi and camera.",
+                "The first build goes on a Perma-Proto HAT. Once the circuit is validated, a custom two-layer HAT (65 × 56.5 mm) replaces it, with socketed drivers, JST-XH connectors for every motor and sensor, an SS34 reverse-polarity diode, a 2 A resettable fuse and an SMBJ15A TVS on the 12 V rail."]},
+            {"h": "Status", "p": "The parts list for one prototype unit is drafted."},
+        ],
+    ),
+    dict(
+        slug="pendubot", rank=9, title="Underactuated Pendubot", size="xl", sim=True,
         short="Two links, one motor. Balancing the free link through the dynamics of the driven one.",
         when="2026", year="2026", status="In progress",
         cats=["controls", "mech", "embedded", "pcb"],
@@ -54,7 +83,7 @@ PROJECTS = [
         docs=[("Mathematical modeling", "pendubot-modeling.pdf"), ("State space and controllers", "pendubot-state-space.pdf")],
     ),
     dict(
-        slug="dc-microgrid-nmpc", title="Nonlinear MPC for a DC microgrid", size="l",
+        slug="dc-microgrid-nmpc", rank=9, title="Nonlinear MPC for a DC microgrid", size="l",
         short="Holding a shared DC bus steady through constant-power load steps with four boost converters.",
         when="June 2026 to present", year="2026", org="Power Electronics and Energy Conversion Lab, UCLA", role="Undergraduate researcher",
         cats=["power", "controls", "pcb"],
@@ -82,7 +111,7 @@ PROJECTS = [
         docs=[("Board schematic", "peec-boost-schematic.pdf")],
     ),
     dict(
-        slug="actuator-testbench", title="eCVT actuator testbench", size="l",
+        slug="actuator-testbench", rank=8, title="eCVT actuator testbench", size="l",
         short="A hardware-in-the-loop rig that finds shifter failures on the bench instead of on race day.",
         when="Aug 2025 to May 2026", year="2025", org="UCLA Bruin Racing Baja SAE", role="Electronics project lead",
         cats=["controls", "embedded", "mech"],
@@ -111,7 +140,7 @@ PROJECTS = [
         docs=[("Testbench schematic", "actuator-testbench-schematic.pdf")],
     ),
     dict(
-        slug="signet", title="SIGNET robotic arm", size="m",
+        slug="signet", rank=7.5, title="SIGNET robotic arm", size="m",
         short="A 6-DOF arm that mirrors my arm and a vision model that reads ASL.",
         when="May 2026 to present", year="2026", status="In progress",
         cats=["embedded", "controls", "mech"],
@@ -133,7 +162,7 @@ PROJECTS = [
         impact="Under 50 ms control latency and 80% fewer telemetry faults.",
     ),
     dict(
-        slug="baja-daq", title="Baja controls and DAQ board", size="m",
+        slug="baja-daq", rank=8, title="Baja controls and DAQ board", size="m",
         short="One board to log what the car is doing, timestamped and synchronized.",
         when=None, year="2025", org="UCLA Bruin Racing Baja SAE", role="Electronics project lead",
         cats=["pcb", "embedded"],
@@ -157,7 +186,7 @@ PROJECTS = [
         docs=[("DAQ schematic", "baja-daq-schematic.pdf")],
     ),
     dict(
-        slug="buck-boost", title="Buck–boost power stage study", size="m",
+        slug="buck-boost", rank=6, title="Buck–boost power stage study", size="m",
         short="Smaller, lower-power 3.3 V rail from a single Li-ion cell, and a plan to prove it.",
         when="October 2026 to present", year="2026", org="Emergence of Communication Lab, UCLA", role="Undergraduate researcher",
         cats=["power"],
@@ -182,20 +211,25 @@ PROJECTS = [
         docs=[("Characterization plan", "buck-boost-characterization.pdf")],
     ),
     dict(
-        slug="heater-control-pcb", title="Heater and thermistor control PCB", size="m",
+        slug="heater-control-pcb", rank=7.5, title="Heater and thermistor control PCB", size="m",
         short="A Raspberry Pi HAT that drives three heaters and reads three thermistors.",
         when="November 2026 to present", year="2026", org="Ozcan Lab, UCLA", role="Undergraduate researcher",
         cats=["pcb", "power", "embedded"],
-        tools=["KiCad", "ADS1115", "TPS56837", "AP2114H", "MOSFET switching"],
-        cover="ozcan-pcb.jpg",
-        images=[("ozcan-pcb.jpg", "Board layout rendered from the KiCad file: front copper in gold, back copper in blue")],
+        tools=["KiCad", "TPS56837H", "AP2114H", "ADS1115", "TLC59208F", "IRLML6344", "Raspberry Pi 5"],
+        cover="ozcan-pcb-current.jpg",
+        images=[
+            ("ozcan-pcb-current.jpg", "Current layout, rendered from the KiCad file: front copper in gold, back copper in green, on a 65 × 56 mm Pi HAT outline"),
+            ("ozcan-pcb.jpg", "The earlier layout, before the design-review changes and re-route"),
+        ],
         summary="Powers three heaters and up to four LEDs from a Raspberry Pi. Heater A is a 10 × 10 mm pad held at 95 °C. Heaters B and C are 20 × 40 mm pads run at 40 to 95 °C.",
         sections=[
             {"h": "How it works", "list": [
-                "GPIO-driven MOSFETs switch each heater. A pin set high at 3.3 V pulls the MOSFET to ground and current flows.",
+                "GPIO-driven MOSFETs switch each heater. A pin set high at 3.3 V pulls the MOSFET to ground and current flows. The switches are IRLML6344 N-channel MOSFETs on GPIO 5, 17 and 23, each with a 68 Ω gate resistor.",
                 "An ADS1115 ADC reads three thermistors and reports to the Pi over I2C.",
-                "A TPS56837 buck converts 15 V to 5.1 V for the Pi and LEDs, and an AP2114H LDO makes 3.3 V for heater A.",
-                "Headers for a TLC LED driver, with the LEDs mounted off-board."]},
+                "A TPS56837H synchronous buck with a 3.3 µH, 10 A inductor converts 15 V to 5.1 V for the Pi and LEDs, and an AP2114H LDO makes 3.3 V for heater A. A jumper sets whether the board powers the Pi.",
+                "A TLC59208F LED driver runs four off-board LEDs through a 2 × 4 connector.",
+                "The 15 V input comes in through a 4 A fuse, a P-channel MOSFET for reverse-polarity protection and an SMBJ18A TVS.",
+                "The three heaters measured 98 Ω, 98 Ω and 9.8 Ω."]},
             {"h": "Revisions from design review", "list": [
                 "Added an RC filter and ESD clamp diode to each thermistor input.",
                 "Widened the Pi's 5 V trace to at least 2 mm and rerouted it around Q3, which it had been running through.",
@@ -205,7 +239,7 @@ PROJECTS = [
         ],
     ),
     dict(
-        slug="lumos", title="LUMOS", size="m",
+        slug="lumos", rank=5, title="LUMOS", size="m",
         short="A 48-LED display with an ESP32, two LED drivers and a printed enclosure.",
         when=None, year="2026", org="Personal build",
         cats=["embedded", "pcb", "mech"],
@@ -227,7 +261,7 @@ PROJECTS = [
         impact="Total BOM under $50.",
     ),
     dict(
-        slug="supermileage-ui", title="Supermileage driver UI board", size="m",
+        slug="supermileage-ui", rank=6.5, title="Supermileage driver UI board", size="m",
         short="The driver's control panel and a node on the car's CAN bus.",
         when=None, year="2025", org="Bruin Supermileage SAE", role="KiCad UI PCB team lead",
         cats=["pcb", "embedded", "power"],
@@ -248,7 +282,7 @@ PROJECTS = [
         docs=[("Schematic", "supermileage-ui-schematic.pdf")],
     ),
     dict(
-        slug="brewbird", title="Brewbird flow sensing", size="m",
+        slug="brewbird", rank=5, title="Brewbird flow sensing", size="m",
         short="Accurate water volume for a brewing machine with a pulse-output flow sensor.",
         when=None, year="2025", org="Brewbird", role="Intern project",
         cats=["embedded"],
@@ -268,7 +302,7 @@ PROJECTS = [
         ],
     ),
     dict(
-        slug="go-kart", title="Verstappenmobiel electric go-kart", size="xl",
+        slug="go-kart", rank=6.5, title="Verstappenmobiel electric go-kart", size="xl",
         short="A 36 V, two-motor kart with Ackermann steering and an F1-style wheel.",
         when=None, year="2025", org="Team of six",
         cats=["embedded", "mech"],
@@ -291,7 +325,7 @@ PROJECTS = [
         ],
     ),
     dict(
-        slug="greenglide", title="Project GreenGlide", size="m",
+        slug="greenglide", rank=5, title="Project GreenGlide", size="m",
         short="Sensors and embedded feedback to make shared e-scooters safer.",
         when=None, year="2025", org="With Vlasi Pagonis and Joseph Gitonga",
         cats=["embedded", "pcb"],
@@ -313,7 +347,42 @@ PROJECTS = [
         docs=[("Schematics", "greenglide-schematic.pdf")],
     ),
     dict(
-        slug="ee141-cpl-control", title="Feedback control of a constant power load", size="l",
+        slug="solid-state-transformer", rank=6.5, title="Isolated solid-state transformer demo", size="m",
+        short="AC in, AC out at a lower voltage: a rectifier, a synchronous buck converter and an H-bridge in place of a turns ratio.",
+        when=None, year="2026", org="Physics 4BL final project, with Shareef Aliu",
+        cats=["power", "course"],
+        tools=["KiCad", "BSS138 MOSFETs", "1N4007 diodes", "PWM", "Analog Discovery 2"],
+        cover="sst-board.jpg",
+        images=[
+            ("sst-board.jpg", "The converter, built on perfboard, with screw terminals for input and output"),
+            ("sst-rectifier-schematic.png", "Rectifier stage from the KiCad schematic: switch, isolation transformer, 1N4007 bridge, 330 µF filter capacitor and power LED"),
+            ("sst-rectifier-scope.jpg", "Rectifier on the Analog Discovery 2: the 5 V AC input in yellow and the rectified DC output in blue"),
+            ("sst-rectifier-breadboard.jpg", "Rectifier on the breadboard: input on the left, output past the filter capacitor on the right"),
+            ("sst-buck-scope.jpg", "Buck converter: the square-wave gate drive in blue and the 3.3 V output in yellow"),
+            ("sst-buck-breadboard.jpg", "Buck converter on the breadboard"),
+            ("sst-bridge-scope.jpg", "Full bridge: the gate drive signal in blue and the DC input from the buck stage in yellow"),
+            ("sst-bridge-breadboard.jpg", "Full bridge on the breadboard"),
+            ("sst-board-enclosure.jpg", "The finished board in its enclosure, lid off"),
+            ("sst-enclosure.jpg", "The closed enclosure"),
+        ],
+        summary="A small-scale solid-state transformer: take an AC input, step its voltage down and rebuild an AC output with semiconductor switching instead of a fixed turns ratio. Three stages do the work: an AC–DC rectifier, a DC–DC buck converter that takes 5 V down to about 3.3 V, and a DC–AC full-bridge inverter. Each stage was prototyped on a breadboard and checked on the scope on its own before the three were joined on one board.",
+        sections=[
+            {"h": "The three stages", "ol": [
+                ("Rectifier.", "A 5 V AC input comes in through a switch and an isolation transformer, which separates the source from everything downstream. Four 1N4007 diodes in a full bridge flip the negative half-cycles, and a 330 µF capacitor smooths the result into a 5 V DC rail with some ripple. An LED on the rail shows it is up, and test points sit on the input, output and ground."),
+                ("Synchronous buck.", "Two BSS138 MOSFETs, one high-side and one in the low-side path in place of the usual diode, with an inductor and 330 µF capacitors on the input and output. Ideally Vout = D × Vin, so 5 V to 3.3 V needs about 66% duty; the demo ran at 70% and 10 kHz."),
+                ("Full-bridge inverter.", "Four BSS138 MOSFETs in an H-bridge reverse the polarity across the load by switching diagonal pairs, with a 1N4007 flyback diode across each. Two inductors and a 330 µF capacitor at the output filter the square wave toward a sinusoid. A load that needs DC can tap the 3.3 V bus and skip this stage."),
+            ]},
+            {"h": "Keeping the switches in step", "p": "The two switches in each leg have to switch in opposition, or the converter can fall into discontinuous conduction and lose efficiency. One PWM signal drives each stage, and a single-transistor inverter (an NPN with a 10 kΩ pull-up in the schematic) makes its complement for the opposite switch. Ideally there would also be a short dead time between transitions, so both switches can never conduct at once and short the supply."},
+            {"h": "What the bench showed", "list": [
+                "Around 70% duty gave the operating point the demo needed.",
+                "Raising the duty cycle didn't raise the output as much as Vout = D × Vin predicts. Every stage adds losses: diode forward drops in the rectifier, conduction and switching losses in the MOSFETs, and resistance and saturation in the inductors.",
+                "Filtering mattered at every stage: capacitors to smooth the rails, resistors to damp oscillations.",
+                "First improvement: MOSFETs with lower on-resistance and lower switching losses."]},
+        ],
+        docs=[("Schematic (KiCad)", "sst-4bl-schematic.kicad_sch")],
+    ),
+    dict(
+        slug="ee141-cpl-control", rank=6, title="Feedback control of a constant power load", size="l",
         short="Linearize, design, then see what the nonlinear plant does to your controller.",
         when="March 2026", year="2026", org="EC ENGR 141, Principles of Feedback Control",
         cats=["controls", "power", "course"],
@@ -335,7 +404,7 @@ PROJECTS = [
         docs=[("Report", "ee141-cpl-control.pdf")],
     ),
     dict(
-        slug="ece131a-detection", title="Distributed detection in Gaussian noise", size="l",
+        slug="ece131a-detection", rank=4.5, title="Distributed detection in Gaussian noise", size="l",
         short="How many noisy sensors does it take to get the error rate under 10⁻³?",
         when="June 2026", year="2026", org="ECE 131A extra credit project",
         cats=["course"],
