@@ -432,6 +432,24 @@ def build_projects():
                                              desc=f"{len(PROJECTS)} engineering projects by Wesley Hon: power electronics, controls, embedded systems, PCB design and mechanical builds."))
 
 
+STAR = "M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"
+
+
+def stars(r):
+    """Ten stars: gold for the rating (halves allowed), outlines for the rest, then the number."""
+    r = max(0, min(10, round(float(r) * 2) / 2))
+    out = []
+    for i in range(10):
+        kind = "full" if r >= i + 1 else ("half" if r >= i + .5 else "empty")
+        out.append(f'<svg class="star star-{kind}" viewBox="0 0 24 24" aria-hidden="true"><path d="{STAR}"/></svg>')
+    num = f"{r:g}"
+    defs = ('<svg class="star-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs>'
+            '<linearGradient id="star-half"><stop offset="50%" class="hs-a"/><stop offset="50%" class="hs-b"/></linearGradient>'
+            '</defs></svg>')
+    return (f'<h2>Rating</h2><p class="rating">{defs}<span class="stars">{"".join(out)}</span>'
+            f'<span class="rating-num">{num}/10</span><span class="sr-only"> ({num} out of 10)</span></p>')
+
+
 def build_project(idx):
     p = PROJECTS[idx]
     root = "../"
@@ -519,6 +537,7 @@ def build_project(idx):
       <aside class="p-aside" aria-label="Project details">
         {f'<h2>Tools</h2><ul class="toollist">{tools}</ul>' if tools else ''}
         {f'<h2>Documents</h2><ul class="doclist">{docs}</ul>' if docs else ''}
+        {stars(p["rank"]) if p.get("rank") is not None else ''}
       </aside>
     </div>
   </div>

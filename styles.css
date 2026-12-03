@@ -20,6 +20,8 @@
   --accent-ink: #A04E17;     /* copper for small text and button fills, 5.1:1 on paper, 5.8:1 under white */
   --accent-ink-hover: #86410F;
   --on-accent: #FFFFFF;
+  --star: #E5A912;          /* rating stars */
+  --star-empty: #BDB3A2;
   --dark: #211D15;           /* dark technical panels */
   --dark-2: #2A251B;
   --dark-3: #17140E;
@@ -83,6 +85,8 @@
   --accent-ink: #FF9051;
   --accent-ink-hover: #FFA873;
   --on-accent: #211D15;
+  --star: #F5C542;
+  --star-empty: #6E6656;
   --dark: #17140E;
   --dark-2: #211D15;
   --dark-3: #110F0A;
@@ -465,6 +469,17 @@ p { text-wrap: pretty; }
 .doclist a { display: flex; justify-content: space-between; gap: var(--s3); padding: var(--s3) 0; font-weight: 600; text-decoration: none; }
 .doclist a span { font-size: .7rem; letter-spacing: .1em; color: var(--accent-ink); border: 1px solid currentColor; border-radius: var(--r1); padding: 0 .35rem; align-self: center; }
 .doclist a:hover { color: var(--accent-ink); }
+.doclist + h2, .toollist + h2 { margin-top: var(--s6); }
+.rating { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s2) var(--s3); margin: 0; }
+.stars { display: inline-flex; gap: 2px; }
+.star { width: 1.05rem; height: 1.05rem; flex: none; }
+.star path { stroke-width: 1.6; stroke-linejoin: round; }
+.star-full path { fill: var(--star); stroke: var(--star); }
+.star-empty path { fill: none; stroke: var(--star-empty); }
+.star-half path { fill: url(#star-half); stroke: var(--star); }
+.star-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.hs-a { stop-color: var(--star); } .hs-b { stop-color: var(--star); stop-opacity: 0; }
+.rating-num { font-weight: 650; font-size: .95rem; font-variant-numeric: tabular-nums; }
 
 .figs { padding-top: var(--section); }
 .figs-h { font-family: var(--serif); font-size: var(--fs-h2); font-weight: 300; letter-spacing: -.02em; padding-top: var(--s5); border-top: 1px solid var(--line-strong); margin-bottom: var(--s6); }

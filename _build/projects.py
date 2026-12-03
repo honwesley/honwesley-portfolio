@@ -3,8 +3,8 @@ Each project becomes its own page at projects/<slug>.html.
 
 Fields
   slug, title, short (one line for the tile), when, year, org, role, status
-  rank      significance out of 10 (halves are fine). Projects are listed highest first (ties keep
-            the order in this file), and the top four are featured on the home page. Not shown on the site.
+  rank      significance out of 10 (halves are fine), shown as stars on each project page. Projects are
+            listed highest first (ties keep the order in this file), and the top four are featured on the home page.
   cats      filter categories (see CATEGORIES)
   tools     list of tools/tech
   cover     image used on the tile and as the page hero (assets/img/...)
@@ -29,7 +29,7 @@ CATEGORIES = [
 
 PROJECTS = [
     dict(
-        slug="xvfa-automation", rank=9, title="xVFA assay automation rig", size="l",
+        slug="xvfa-automation", rank=10, title="xVFA assay automation rig", size="l",
         short="A Raspberry Pi rig that dispenses, indexes and checks each step of a vertical flow assay with a camera.",
         when=None, year="2026", org="Ozcan Lab, UCLA", role="Undergraduate researcher", status="In design",
         cats=["embedded", "pcb", "mech"],
@@ -111,7 +111,7 @@ PROJECTS = [
         docs=[("Board schematic", "peec-boost-schematic.pdf")],
     ),
     dict(
-        slug="actuator-testbench", rank=8, title="eCVT actuator testbench", size="l",
+        slug="actuator-testbench", rank=7, title="eCVT actuator testbench", size="l",
         short="A hardware-in-the-loop rig that finds shifter failures on the bench instead of on race day.",
         when="Aug 2025 to May 2026", year="2025", org="UCLA Bruin Racing Baja SAE", role="Electronics project lead",
         cats=["controls", "embedded", "mech"],
@@ -140,7 +140,7 @@ PROJECTS = [
         docs=[("Testbench schematic", "actuator-testbench-schematic.pdf")],
     ),
     dict(
-        slug="signet", rank=7.5, title="SIGNET robotic arm", size="m",
+        slug="signet", rank=7, title="SIGNET robotic arm", size="m",
         short="A 6-DOF arm that mirrors my arm and a vision model that reads ASL.",
         when="May 2026 to present", year="2026", status="In progress",
         cats=["embedded", "controls", "mech"],
@@ -261,7 +261,7 @@ PROJECTS = [
         impact="Total BOM under $50.",
     ),
     dict(
-        slug="supermileage-ui", rank=6.5, title="Supermileage driver UI board", size="m",
+        slug="supermileage-ui", rank=5, title="Supermileage driver UI board", size="m",
         short="The driver's control panel and a node on the car's CAN bus.",
         when=None, year="2025", org="Bruin Supermileage SAE", role="KiCad UI PCB team lead",
         cats=["pcb", "embedded", "power"],
@@ -282,7 +282,7 @@ PROJECTS = [
         docs=[("Schematic", "supermileage-ui-schematic.pdf")],
     ),
     dict(
-        slug="brewbird", rank=5, title="Brewbird flow sensing", size="m",
+        slug="brewbird", rank=3, title="Brewbird flow sensing", size="m",
         short="Accurate water volume for a brewing machine with a pulse-output flow sensor.",
         when=None, year="2025", org="Brewbird", role="Intern project",
         cats=["embedded"],
@@ -302,7 +302,7 @@ PROJECTS = [
         ],
     ),
     dict(
-        slug="go-kart", rank=6.5, title="Verstappenmobiel electric go-kart", size="xl",
+        slug="go-kart", rank=5, title="Verstappenmobiel electric go-kart", size="xl",
         short="A 36 V, two-motor kart with Ackermann steering and an F1-style wheel.",
         when=None, year="2025", org="Team of six",
         cats=["embedded", "mech"],
@@ -325,7 +325,7 @@ PROJECTS = [
         ],
     ),
     dict(
-        slug="greenglide", rank=5, title="Project GreenGlide", size="m",
+        slug="greenglide", rank=2, title="Project GreenGlide", size="m",
         short="Sensors and embedded feedback to make shared e-scooters safer.",
         when=None, year="2025", org="With Vlasi Pagonis and Joseph Gitonga",
         cats=["embedded", "pcb"],
@@ -382,7 +382,7 @@ PROJECTS = [
         docs=[("Schematic (KiCad)", "sst-4bl-schematic.kicad_sch")],
     ),
     dict(
-        slug="ee141-cpl-control", rank=6, title="Feedback control of a constant power load", size="l",
+        slug="ee141-cpl-control", rank=5.5, title="Feedback control of a constant power load", size="l",
         short="Linearize, design, then see what the nonlinear plant does to your controller.",
         when="March 2026", year="2026", org="EC ENGR 141, Principles of Feedback Control",
         cats=["controls", "power", "course"],
@@ -404,7 +404,7 @@ PROJECTS = [
         docs=[("Report", "ee141-cpl-control.pdf")],
     ),
     dict(
-        slug="ece131a-detection", rank=4.5, title="Distributed detection in Gaussian noise", size="l",
+        slug="ece131a-detection", rank=3, title="Distributed detection in Gaussian noise", size="l",
         short="How many noisy sensors does it take to get the error rate under 10⁻³?",
         when="June 2026", year="2026", org="ECE 131A extra credit project",
         cats=["course"],
