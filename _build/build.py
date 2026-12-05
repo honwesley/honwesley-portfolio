@@ -49,7 +49,7 @@ CSS_V, JS_V = _ver("styles.css"), _ver("main.js")
 
 # Images that are drawings, schematics or plots: shown whole on a paper sheet instead of cropped.
 CONTAIN = ("schematic", "block", "buckboost", "signet-cad", "pendubot", "brewbird",
-           "smv", "peec-simulink", "baja-power", "baja-controls", "ee141-circuit")
+           "smv", "peec-simulink", "baja-power", "baja-controls", "ee141-circuit", "c115")
 DARK = ("ee141", "ece131", "scope")  # dark MATLAB plots: shown whole on a dark well
 
 

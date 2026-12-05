@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12 V to 1 V, 100 A point-of-load converter — Wesley Hon</title>
+<meta name="description" content="A five-phase interleaved GaN buck that holds 1.00 V within ±10 mV from 10 to 100 A off a 12 V input.">
+<link rel="canonical" href="https://honwesley.github.io/honwesley-portfolio/projects/c115p-pol-buck.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Wesley Hon">
+<meta property="og:title" content="12 V to 1 V, 100 A point-of-load converter — Wesley Hon">
+<meta property="og:description" content="A five-phase interleaved GaN buck that holds 1.00 V within ±10 mV from 10 to 100 A off a 12 V input.">
+<meta property="og:url" content="https://honwesley.github.io/honwesley-portfolio/projects/c115p-pol-buck.html">
+<meta property="og:image" content="https://honwesley.github.io/honwesley-portfolio/assets/img/c115-schematic.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<meta name="theme-color" content="#F4EFE4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#211D15" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300..500&family=Inter+Tight:wght@400..700&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add("js");try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;}catch(e){}</script>
+<link rel="stylesheet" href="../styles.css?v=99557b5e">
+</head>
+<body class="pg-project">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="top-in">
+    <a class="mark" href="../index.html" aria-label="Wesley Hon, home">Wesley Hon</a>
+    <button type="button" class="theme-toggle" role="switch" aria-checked="false" aria-label="Dark mode">
+      <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
+      <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
+      <span class="knob"></span>
+    </button>
+    <button type="button" class="menu-btn" aria-expanded="false" aria-controls="site-nav">
+      <span class="menu-lines" aria-hidden="true"><i></i><i></i></span><span class="menu-word">Menu</span>
+    </button>
+    <nav id="site-nav" class="nav" aria-label="Site">
+      <ul>
+        <li><a href="../index.html">Home</a></li><li><a href="../about.html">About</a></li><li><a href="../projects.html">Projects</a></li><li><a href="../experience.html">Experience</a></li>
+        <li><a href="https://github.com/honwesley" target="_blank" rel="noopener noreferrer">GitHub<span class="sr-only"> (opens in a new tab)</span></a></li>
+        <li class="nav-resume"><a class="btn btn-sm" href="../assets/docs/Wesley_Hon_Resume.pdf" target="_blank" rel="noopener noreferrer">Resume<span class="sr-only"> (opens in a new tab)</span></a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<article class="proj-page">
+  <div class="wrap">
+    <p class="crumb"><a href="../projects.html"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H5M9 5l-5 5 5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>All projects</a></p>
+    <header class="p-head">
+      <p class="label">Power electronics, Controls, Coursework</p>
+      <h1>12 V to 1 V, 100 A point-of-load converter</h1>
+      <p class="p-short">A five-phase interleaved GaN buck that holds 1.00 V within ±10 mV from 10 to 100 A off a 12 V input.</p>
+      <dl class="spec-strip"><div><dt>When</dt><dd>Fall 2026</dd></div><div><dt>Where</dt><dd>ECE C115P final project</dd></div><div><dt>Role</dt><dd>Working alone</dd></div></dl>
+    </header>
+    <figure class="p-hero-fig"><div class="p-hero fit-contain" style="view-transition-name: p-c115p-pol-buck"><picture><source type="image/webp" srcset="../assets/img/c115-schematic-800.webp 800w, ../assets/img/c115-schematic.webp 1340w" sizes="(min-width: 1280px) 1200px, 100vw"><img src="../assets/img/c115-schematic.png" alt="One phase and the shared output stage: EPC2067 high- and low-side FETs, two L4 inductors in parallel, and a bank of five C2 capacitors" width="1340" height="527" fetchpriority="high"></picture></div><figcaption><span class="idx">Fig. 1</span>One phase and the shared output stage: EPC2067 high- and low-side FETs, two L4 inductors in parallel, and a bank of five C2 capacitors</figcaption></figure>
+    <div class="p-grid">
+      <div class="p-content">
+        <p class="p-summary">A data-center point-of-load converter: step an ideal 12 V input down to 1.00 ± 0.01 V at 10, 25, 50, 75 and 100 A, with under 10 mV of output ripple at full load, every FET under its 40 V rating, every inductor under saturation, and at most $50 of parts. The final design is a five-phase interleaved synchronous buck at 600 kHz on EPC2067 GaN FETs, built and verified in PLECS. It meets every requirement at all five loads.</p>
+        <p class="impact">91.08% calculated efficiency at 100 A, 7.1 mV ripple, $32.30 in parts and 594 mm³ of passives.</p>
+        <section class="p-sec"><h2>Choosing the design</h2><ul class="did"><li>One phase can&#x27;t carry 100 A: the largest inductor saturates at 30 A, and it would need a very large output capacitor to stay under 10 mV. Interleaving N phases keeps each inductor under saturation and cancels ripple, because the output sees N times the switching frequency.</li><li>A Python loss calculator swept 3 to 12 phases, 0.2 to 2 MHz, both FETs in each position, all five inductors (single, two in series or two in parallel) and all three capacitors, with the capacitor count sized for the ripple limit. 6,976 designs met every requirement within $50.</li><li>Five phases at 600 kHz with two L4 inductors in parallel per phase balanced efficiency, cost and volume best. Six phases at 400 kHz would reach about 92%, but at 20% more cost and volume.</li></ul></section><section class="p-sec"><h2>Parts</h2><dl class="pairs"><dt>FETs</dt><dd>EPC2067 in both positions, 10 in total. The high side conducts only 8.8% of the time, so switching loss dominates, and EPC2067 saves 0.30 W per phase over EPC2066. On the low side the two parts are within 0.004 W, and EPC2067 is $0.70 cheaper.</dd><dt>Inductors</dt><dd>Two 216 nH L4 parts in parallel per phase: 13.7 A peak at full load against a 14.4 A saturation rating. Every single-inductor option saturates.</dd><dt>Output capacitors</dt><dd>Five C2 (90 µF, 0.8 mΩ bank). With interleaving the ripple is mostly ESR at 3 MHz, so low total ESR matters more than capacitance. 7.1 mV in simulation, a 29% margin, for $0.30.</dd></dl></section><section class="p-sec"><h2>Switching and regulation</h2><p>Each phase has its own triangle-carrier PWM, shifted by 72°, with ideal complementary gates. An earlier version used one PWM block with transport delays for the phase shift; the delays added nanosecond pulse-width errors that unbalanced the phases by up to 8 A, so separate carriers replaced them. The converter runs open loop, with the duty cycle raised slightly from 1/12 at each load (0.0837 to 0.0876) to cover conduction drops. Every load lands within the ±10 mV band.</p></section><section class="p-sec"><h2>Where the losses go</h2><ul class="did"><li>An analytical estimate from datasheet values agreed with the PLECS loss procedure within 0.01 W in six of seven loss categories. The gap is all FET switching: 1.97 W predicted against 3.57 W measured at 100 A.</li><li>Most of that gap is the low side. With zero dead time, PLECS charges it close to the full output-charge energy at every turn-on. In a real circuit with dead time it would turn on at nearly zero voltage, and most of that loss would go away.</li><li>Switching barely changes with load, so it dominates at light load: efficiency falls to 71.5% at 10 A. Shedding phases at light load would recover much of it.</li></ul></section><section class="p-sec"><h2>Closed loop (extra credit)</h2><p>A type-III compensator with a feedforward duty regulates the output to 1.00 V. It crosses over at 107 kHz with 87° of phase margin at 50 A, and at 42 kHz with 98° at 100 A. Through a 50 to 100 to 50 A load step it returns within ±10 mV in about 17 µs. The first spike, a 255 mV dip on the step up and a 335 mV rise on the step down, is set by the 90 µF bank rather than the controller; holding it to tens of millivolts would take several hundred µF more, which costs score on cost and volume, so the open-loop design stayed as it was.</p></section>
+        
+      </div>
+      <aside class="p-aside" aria-label="Project details">
+        <h2>Tools</h2><ul class="toollist"><li>PLECS</li><li>Python</li><li>EPC2067 GaN FETs</li><li>Type-III compensation</li></ul>
+        
+        <h2>Rating</h2><p class="rating"><svg class="star-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs><linearGradient id="star-half"><stop offset="50%" class="hs-a"/><stop offset="50%" class="hs-b"/></linearGradient></defs></svg><span class="stars"><svg class="star star-full" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><svg class="star star-full" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><svg class="star star-full" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><svg class="star star-full" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><svg class="star star-full" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><svg class="star star-full" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><svg class="star star-half" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><svg class="star star-empty" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><svg class="star star-empty" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><svg class="star star-empty" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg></span><span class="rating-num">6.5/10</span><span class="sr-only"> (6.5 out of 10)</span></p>
+      </aside>
+    </div>
+  </div>
+  
+  <div class="wrap">
+    <section class="figs" aria-labelledby="figs-h"><h2 id="figs-h" class="figs-h">Figures</h2><div class="fig-grid"><figure class="fig fit-contain"><button class="shot" type="button" data-full="../assets/img/c115-topology-sketch.jpg" aria-label="Enlarge figure 2: Topology sketch: five phases at 0°, 72°, 144°, 216° and 288° feeding one output bank and a 100 A load"><picture><source type="image/webp" srcset="../assets/img/c115-topology-sketch-800.webp 800w, ../assets/img/c115-topology-sketch.webp 1600w" sizes="(min-width: 960px) 600px, 100vw"><img src="../assets/img/c115-topology-sketch.jpg" alt="Topology sketch: five phases at 0°, 72°, 144°, 216° and 288° feeding one output bank and a 100 A load" width="1600" height="915" loading="lazy" decoding="async"></picture></button><figcaption><span class="idx">Fig. 2</span>Topology sketch: five phases at 0°, 72°, 144°, 216° and 288° feeding one output bank and a 100 A load</figcaption></figure><figure class="fig fit-contain"><button class="shot" type="button" data-full="../assets/img/c115-switching-sequence.png" aria-label="Enlarge figure 3: Gate sequence at 100 A over two switching periods, each phase shifted by Ts/5 (72°)"><picture><source type="image/webp" srcset="../assets/img/c115-switching-sequence-800.webp 800w, ../assets/img/c115-switching-sequence.webp 1800w" sizes="(min-width: 960px) 600px, 100vw"><img src="../assets/img/c115-switching-sequence.png" alt="Gate sequence at 100 A over two switching periods, each phase shifted by Ts/5 (72°)" width="1800" height="736" loading="lazy" decoding="async"></picture></button><figcaption><span class="idx">Fig. 3</span>Gate sequence at 100 A over two switching periods, each phase shifted by Ts/5 (72°)</figcaption></figure><figure class="fig fit-contain"><button class="shot" type="button" data-full="../assets/img/c115-output-100a.png" aria-label="Enlarge figure 4: Steady state at 100 A: output voltage 0.9973 to 1.0044 V, 7.1 mV peak-to-peak ripple at 3 MHz"><picture><source type="image/webp" srcset="../assets/img/c115-output-100a-800.webp 800w, ../assets/img/c115-output-100a.webp 904w" sizes="(min-width: 960px) 600px, 100vw"><img src="../assets/img/c115-output-100a.png" alt="Steady state at 100 A: output voltage 0.9973 to 1.0044 V, 7.1 mV peak-to-peak ripple at 3 MHz" width="904" height="1095" loading="lazy" decoding="async"></picture></button><figcaption><span class="idx">Fig. 4</span>Steady state at 100 A: output voltage 0.9973 to 1.0044 V, 7.1 mV peak-to-peak ripple at 3 MHz</figcaption></figure><figure class="fig fit-contain"><button class="shot" type="button" data-full="../assets/img/c115-phase-currents.png" aria-label="Enlarge figure 5: The five phase currents at 100 A, each 12.7 to 27.5 A and shifted by Ts/5"><picture><source type="image/webp" srcset="../assets/img/c115-phase-currents-800.webp 800w, ../assets/img/c115-phase-currents.webp 1242w" sizes="(min-width: 960px) 600px, 100vw"><img src="../assets/img/c115-phase-currents.png" alt="The five phase currents at 100 A, each 12.7 to 27.5 A and shifted by Ts/5" width="1242" height="760" loading="lazy" decoding="async"></picture></button><figcaption><span class="idx">Fig. 5</span>The five phase currents at 100 A, each 12.7 to 27.5 A and shifted by Ts/5</figcaption></figure><figure class="fig fit-contain"><button class="shot" type="button" data-full="../assets/img/c115-efficiency.png" aria-label="Enlarge figure 6: Calculated efficiency against load, from the PLECS procedure and from the analytical calculator"><picture><source type="image/webp" srcset="../assets/img/c115-efficiency-800.webp 800w, ../assets/img/c115-efficiency.webp 1020w" sizes="(min-width: 960px) 600px, 100vw"><img src="../assets/img/c115-efficiency.png" alt="Calculated efficiency against load, from the PLECS procedure and from the analytical calculator" width="1020" height="720" loading="lazy" decoding="async"></picture></button><figcaption><span class="idx">Fig. 6</span>Calculated efficiency against load, from the PLECS procedure and from the analytical calculator</figcaption></figure><figure class="fig fit-contain"><button class="shot" type="button" data-full="../assets/img/c115-loss-breakdown.png" aria-label="Enlarge figure 7: Loss breakdown by load, from the PLECS procedure"><picture><source type="image/webp" srcset="../assets/img/c115-loss-breakdown-800.webp 800w, ../assets/img/c115-loss-breakdown.webp 1080w" sizes="(min-width: 960px) 600px, 100vw"><img src="../assets/img/c115-loss-breakdown.png" alt="Loss breakdown by load, from the PLECS procedure" width="1080" height="780" loading="lazy" decoding="async"></picture></button><figcaption><span class="idx">Fig. 7</span>Loss breakdown by load, from the PLECS procedure</figcaption></figure><figure class="fig fit-contain"><button class="shot" type="button" data-full="../assets/img/c115-load-step.png" aria-label="Enlarge figure 8: Closed-loop response to a 50 to 100 to 50 A load step: inductor current above, output voltage below"><picture><source type="image/webp" srcset="../assets/img/c115-load-step-800.webp 800w, ../assets/img/c115-load-step.webp 1800w" sizes="(min-width: 960px) 600px, 100vw"><img src="../assets/img/c115-load-step.png" alt="Closed-loop response to a 50 to 100 to 50 A load step: inductor current above, output voltage below" width="1800" height="721" loading="lazy" decoding="async"></picture></button><figcaption><span class="idx">Fig. 8</span>Closed-loop response to a 50 to 100 to 50 A load step: inductor current above, output voltage below</figcaption></figure></div></section>
+    <nav class="prevnext" aria-label="More projects">
+      <a class="pn pn-previous" href="solid-state-transformer.html"><span class="pn-text"><span class="pn-label">Previous</span><span class="pn-title">Isolated solid-state transformer demo</span></span><span class="pn-img fit-cover"><picture><source type="image/webp" srcset="../assets/img/sst-board-top-800.webp 800w, ../assets/img/sst-board-top.webp 1600w" sizes="160px"><img src="../assets/img/sst-board-top.jpg" alt="" width="1600" height="1200" loading="lazy" decoding="async"></picture></span></a>
+      <a class="pn pn-next" href="buck-boost.html"><span class="pn-text"><span class="pn-label">Next</span><span class="pn-title">Buck–boost power stage study</span></span><span class="pn-img fit-contain"><picture><source type="image/webp" srcset="../assets/img/eoc-buckboost-800.webp 800w, ../assets/img/eoc-buckboost.webp 1400w" sizes="160px"><img src="../assets/img/eoc-buckboost.jpg" alt="" width="1400" height="787" loading="lazy" decoding="async"></picture></span></a>
+    </nav>
+  </div>
+</article>
+
+</main>
+<footer class="foot" aria-labelledby="foot-h">
+  <div class="foot-in">
+    <p class="label label-dark">Contact</p>
+    <h2 id="foot-h">Let's talk hardware.</h2>
+    <p class="foot-lede">Looking for internships and research in power electronics, controls and embedded systems.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="mailto:wesleyhon@gmail.com">wesleyhon@gmail.com</a>
+      <a class="btn btn-on-dark" href="https://linkedin.com/in/wesleyhon" target="_blank" rel="noopener noreferrer">LinkedIn<span class="sr-only"> (opens in a new tab)</span></a>
+      <a class="btn btn-on-dark" href="https://github.com/honwesley" target="_blank" rel="noopener noreferrer">GitHub<span class="sr-only"> (opens in a new tab)</span></a>
+      <a class="btn btn-on-dark" href="../assets/docs/Wesley_Hon_Resume.pdf" target="_blank" rel="noopener noreferrer">Resume (PDF)<span class="sr-only"> (opens in a new tab)</span></a>
+    </div>
+  </div>
+  <p class="fine">© 2026 Wesley Hon</p>
+</footer>
+<dialog id="lightbox" aria-label="Image viewer">
+  <button class="lb-close" type="button">Close</button>
+  <img alt="">
+  <p class="lb-cap"></p>
+</dialog>
+<script src="../main.js?v=42e0cac0"></script>
+</body>
+</html>

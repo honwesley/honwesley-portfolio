@@ -383,6 +383,43 @@ PROJECTS = [
         docs=[("Schematic (KiCad)", "sst-4bl-schematic.kicad_sch")],
     ),
     dict(
+        slug="c115p-pol-buck", rank=6.5, title="12 V to 1 V, 100 A point-of-load converter", size="l",
+        short="A five-phase interleaved GaN buck that holds 1.00 V within ±10 mV from 10 to 100 A off a 12 V input.",
+        when="Fall 2026", year="2026", org="ECE C115P final project", role="Working alone",
+        cats=["power", "controls", "course"],
+        tools=["PLECS", "Python", "EPC2067 GaN FETs", "Type-III compensation"],
+        cover="c115-schematic.png",
+        images=[
+            ("c115-schematic.png", "One phase and the shared output stage: EPC2067 high- and low-side FETs, two L4 inductors in parallel, and a bank of five C2 capacitors"),
+            ("c115-topology-sketch.jpg", "Topology sketch: five phases at 0°, 72°, 144°, 216° and 288° feeding one output bank and a 100 A load"),
+            ("c115-switching-sequence.png", "Gate sequence at 100 A over two switching periods, each phase shifted by Ts/5 (72°)"),
+            ("c115-output-100a.png", "Steady state at 100 A: output voltage 0.9973 to 1.0044 V, 7.1 mV peak-to-peak ripple at 3 MHz"),
+            ("c115-phase-currents.png", "The five phase currents at 100 A, each 12.7 to 27.5 A and shifted by Ts/5"),
+            ("c115-efficiency.png", "Calculated efficiency against load, from the PLECS procedure and from the analytical calculator"),
+            ("c115-loss-breakdown.png", "Loss breakdown by load, from the PLECS procedure"),
+            ("c115-load-step.png", "Closed-loop response to a 50 to 100 to 50 A load step: inductor current above, output voltage below"),
+        ],
+        summary="A data-center point-of-load converter: step an ideal 12 V input down to 1.00 ± 0.01 V at 10, 25, 50, 75 and 100 A, with under 10 mV of output ripple at full load, every FET under its 40 V rating, every inductor under saturation, and at most $50 of parts. The final design is a five-phase interleaved synchronous buck at 600 kHz on EPC2067 GaN FETs, built and verified in PLECS. It meets every requirement at all five loads.",
+        impact="91.08% calculated efficiency at 100 A, 7.1 mV ripple, $32.30 in parts and 594 mm³ of passives.",
+        sections=[
+            {"h": "Choosing the design", "list": [
+                "One phase can't carry 100 A: the largest inductor saturates at 30 A, and it would need a very large output capacitor to stay under 10 mV. Interleaving N phases keeps each inductor under saturation and cancels ripple, because the output sees N times the switching frequency.",
+                "A Python loss calculator swept 3 to 12 phases, 0.2 to 2 MHz, both FETs in each position, all five inductors (single, two in series or two in parallel) and all three capacitors, with the capacitor count sized for the ripple limit. 6,976 designs met every requirement within $50.",
+                "Five phases at 600 kHz with two L4 inductors in parallel per phase balanced efficiency, cost and volume best. Six phases at 400 kHz would reach about 92%, but at 20% more cost and volume."]},
+            {"h": "Parts", "dl": [
+                ("FETs", "EPC2067 in both positions, 10 in total. The high side conducts only 8.8% of the time, so switching loss dominates, and EPC2067 saves 0.30 W per phase over EPC2066. On the low side the two parts are within 0.004 W, and EPC2067 is $0.70 cheaper."),
+                ("Inductors", "Two 216 nH L4 parts in parallel per phase: 13.7 A peak at full load against a 14.4 A saturation rating. Every single-inductor option saturates."),
+                ("Output capacitors", "Five C2 (90 µF, 0.8 mΩ bank). With interleaving the ripple is mostly ESR at 3 MHz, so low total ESR matters more than capacitance. 7.1 mV in simulation, a 29% margin, for $0.30."),
+            ]},
+            {"h": "Switching and regulation", "p": "Each phase has its own triangle-carrier PWM, shifted by 72°, with ideal complementary gates. An earlier version used one PWM block with transport delays for the phase shift; the delays added nanosecond pulse-width errors that unbalanced the phases by up to 8 A, so separate carriers replaced them. The converter runs open loop, with the duty cycle raised slightly from 1/12 at each load (0.0837 to 0.0876) to cover conduction drops. Every load lands within the ±10 mV band."},
+            {"h": "Where the losses go", "list": [
+                "An analytical estimate from datasheet values agreed with the PLECS loss procedure within 0.01 W in six of seven loss categories. The gap is all FET switching: 1.97 W predicted against 3.57 W measured at 100 A.",
+                "Most of that gap is the low side. With zero dead time, PLECS charges it close to the full output-charge energy at every turn-on. In a real circuit with dead time it would turn on at nearly zero voltage, and most of that loss would go away.",
+                "Switching barely changes with load, so it dominates at light load: efficiency falls to 71.5% at 10 A. Shedding phases at light load would recover much of it."]},
+            {"h": "Closed loop (extra credit)", "p": "A type-III compensator with a feedforward duty regulates the output to 1.00 V. It crosses over at 107 kHz with 87° of phase margin at 50 A, and at 42 kHz with 98° at 100 A. Through a 50 to 100 to 50 A load step it returns within ±10 mV in about 17 µs. The first spike, a 255 mV dip on the step up and a 335 mV rise on the step down, is set by the 90 µF bank rather than the controller; holding it to tens of millivolts would take several hundred µF more, which costs score on cost and volume, so the open-loop design stayed as it was."},
+        ],
+    ),
+    dict(
         slug="ee141-cpl-control", rank=5.5, title="Feedback control of a constant power load", size="l",
         short="Linearize, design, then see what the nonlinear plant does to your controller.",
         when="March 2026", year="2026", org="EC ENGR 141, Principles of Feedback Control",
