@@ -518,6 +518,7 @@ p { text-wrap: pretty; }
 .t-body { max-width: var(--measure); }
 .t-body h2 { font-family: var(--serif); font-size: var(--fs-h3); font-weight: 400; letter-spacing: -.01em; }
 .t-org { margin: var(--s1) 0 var(--s4); font-family: var(--sans); font-weight: 600; font-size: .98rem; color: var(--accent-ink); }
+.t-note { margin: 0; display: inline-block; font-family: var(--sans); font-size: var(--fs-label); font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--line); border-radius: var(--r1); padding: .1rem .5rem; }
 .t-link { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s5); margin: var(--s4) 0 0; font-family: var(--sans); font-size: var(--fs-ui); font-weight: 600; }
 .exp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s7) var(--s8); margin-bottom: var(--s7); }
 .exp-skills { grid-column: 1 / -1; }

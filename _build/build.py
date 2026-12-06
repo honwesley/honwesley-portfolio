@@ -308,6 +308,7 @@ def section(s):
 
 
 WORK = [
+    ("Amca", "Electrical engineering intern (incoming)", "January to March 2027"),
     ("Power Electronics and Energy Conversion Lab", "Undergraduate researcher", "June 2026 to present"),
     ("Emergence of Communication Lab", "Undergraduate researcher", "October 2026 to present"),
     ("Ozcan Lab", "Undergraduate researcher", "November 2026 to present"),
@@ -565,6 +566,14 @@ def build_experience():
 </section>
 <section class="wrap exp-page">
   <ol class="timeline">
+    <li>
+      <p class="t-when">January to March 2027</p>
+      <div class="t-body">
+        <h2>Electrical engineering intern</h2>
+        <p class="t-org">Amca</p>
+        <p class="t-note">Incoming</p>
+      </div>
+    </li>
     <li>
       <p class="t-when">November 2026 to present</p>
       <div class="t-body">
