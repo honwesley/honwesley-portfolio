@@ -1,179 +1,284 @@
 /* =========================================================
    Pendubot simulation
-   Plant: two equal aluminum links (6061, 2 in x 1/4 in), each 11 in long.
-   Angles: q1 = link 1 from upright, q2 = link 2 relative to link 1.
+   A JavaScript copy of the MATLAB project: github.com/honwesley/pendubot
+   Comments name the MATLAB file that each part follows. tests/check.cjs compares the two.
+   Angles: q1 = link 1 from upright, q2 = link 2 relative to link 1, clockwise positive.
+   x = [q1, q2, q1 rate, q2 rate]. SI units.
    The motor never switches off. A hybrid supervisor runs:
-     - swing-up: energy pumping through collocated partial feedback
-       linearization of the shoulder, until the state is near upright
-     - balance: the selected controller (PID, LQR, NMPC or fuzzy)
-   The motor torque acts on the shoulder only. The elbow is a free,
-   frictionless pin: only gravity and the motion of link 1 move link 2.
-   All four were tuned and tested offline on the same model: each
-   recovers from hanging straight down, from link 2 spinning at 20 rad/s,
-   and from random states up to 10 rad/s on link 1 and 20 rad/s on link 2.
+     - swing-up: energy pumping through collocated partial feedback linearization of the shoulder
+     - balance: the selected controller (PID, LQR, NMPC or fuzzy), once a short simulation
+       ahead says that it will hold the arm
+   The motor torque acts on the shoulder only. The elbow is a free, frictionless pin.
    ========================================================= */
 (() => {
-  const cv = document.getElementById('pendubot');
-  if (!cv) return;
+  const cv = typeof document === 'undefined' ? null : document.getElementById('pendubot');
+  const testing = typeof module === 'object' && module.exports;   // tests/check.cjs, in Node
+  if (!cv && !testing) return;
 
-  // ---------- plant ----------
-  const rho = 2700, wd = 0.0508, th = 0.00635, g = 9.81;
-  const b = 0.002;                      // N·m·s/rad, shoulder bearing and motor friction (the elbow is frictionless)
-  const l1 = 11 * 0.0254, l2 = 11 * 0.0254;
-  const m1 = rho * l1 * wd * th, m2 = rho * l2 * wd * th;
-  const lc1 = l1 / 2, lc2 = l2 / 2;
-  const I1 = m1 * l1 * l1 / 12, I2 = m2 * l2 * l2 / 12;
-  const UMAX = 3;                       // N·m, motor torque limit
+  // ---------- plant: params.m ----------
+  // Masses, friction and the torque limit are assumptions (solid aluminum bars), not measurements.
+  const G = 9.81, L1 = 11 * 0.0254, L2 = 11 * 0.0254;
+  const m1 = 2700 * L1 * 0.0508 * 0.00635, m2 = 2700 * L2 * 0.0508 * 0.00635;
+  const lc1 = L1 / 2, lc2 = L2 / 2, I1 = m1 * L1 * L1 / 12, I2 = m2 * L2 * L2 / 12;
+  const B1 = 0.002;                     // N·m·s/rad at the shoulder, none at the elbow
+  const UMAX = 3;                       // N·m
   const H = 0.001;                      // s, physics and control step (1 kHz)
+  // Plant constants with a point mass (kg) on the tip of link 2: params.m, add_tip_mass.m
+  const plant = (tip = 0) => {
+    const P = {
+      a: I1 + m1 * lc1 * lc1 + m2 * L1 * L1 + tip * L1 * L1,
+      d: I2 + m2 * lc2 * lc2 + tip * L2 * L2,
+      h: m2 * L1 * lc2 + tip * L1 * L2,
+      p: (m1 * lc1 + m2 * L1) * G + tip * L1 * G,
+      s: m2 * lc2 * G + tip * L2 * G,
+    };
+    P.etop = P.p + P.s;
+    return P;
+  };
+  const NOM = plant();                  // what the controllers believe, whatever is on the tip
 
-  const K = [-29.31094, -25.21231, -6.46627, -3.42211];          // LQR, Q = diag(10, 40, 1, 1), R = 2
-  const P = [[190.330032, 124.401891, 41.286795, 16.774564],    // Riccati solution, used for the
-             [124.401891, 89.502381, 27.468373, 11.210861],      // catch region and NMPC terminal cost
-             [41.286795, 27.468373, 9.117194, 3.704202],
-             [16.774564, 11.210861, 3.704202, 1.512019]];
-  const QD = [10, 40, 1, 1], RW = 2;
-  const ETOP = 1.333991;                                         // J, energy at rest upright
-  const PID = { kp1: -3.2789, kp2: -25.21231, kd1: -2.58753, kd2: -3.42211, ki1: -2.0 };
-  const SW = { kp: 6, kd: 4, ke: 80, kx: 8 };                    // swing-up gains
-  const CATCH = 40, LOSE = 120;                                  // hand-off thresholds on the LQR cost-to-go
-  const NM = { NB: 4, Hz: 0.2, h: 0.004, Ts: 0.02, iters: 2, step: 2.0 };
-  const FZ = 30;                                                  // fuzzy universe scale
+  // ---------- gains: controller_params.m ----------
+  const K = [-29.3109363377075169, -25.2123135183371687, -6.46627094020192317, -3.42211350820795701];  // LQR, Q = diag(10, 40, 1, 1), R = 2
+  const P = [[190.330031861651037, 124.401890991577673, 41.2867947884023749, 16.7745644205963096],     // Riccati solution: V = z'Pz
+             [124.401890991577673, 89.5023813144395461, 27.4683733898325357, 11.2108608630768511],
+             [41.2867947884023749, 27.4683733898325357, 9.11719395869054949, 3.70420219045422527],
+             [16.7745644205963096, 11.2108608630768511, 3.70420219045422527, 1.51201850256732651]];
+  const PC = [[13.7960150718115351, 9.0172336246398892, 2.99266089327206464, 1.21589925302927826],     // chol(P)
+              [0, 2.86214588606229281, 0.168702426464755972, 0.0862336317965543553],
+              [0, 0, 0.364299640235207445, 0.13966586075954332],
+              [0, 0, 0, 0.0816377188292382594]];
+  const Q = [10, 40, 1, 1], R = 2;
+  const PID = { kp1: 3.2789, kd1: 2.58753, ki1: 2, kp2: 25.21231, kd2: 3.42211 };
+  const FZ = 30;                        // N·m, fuzzy input and output scale
+  const NM = { nb: 8, per: 10, h: 0.005, every: 10, iters: 3 };   // 0.4 s horizon, 8 blocks, a new plan every 10 ms
+  const SW = { kp: 6, kd: 4, ke: 80, kx: 8, kick: 8 };
+  const CATCH = 40, LOSE = 120, AHEAD = 200, AHEAD_H = 0.002;     // hand-off thresholds on V, 0.4 s look-ahead
 
   const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
   const clampU = (u) => Math.max(-UMAX, Math.min(UMAX, u));
-
-  function terms(x) {
-    const c2 = Math.cos(x[1]), s2 = Math.sin(x[1]);
-    const M11 = m1 * lc1 * lc1 + m2 * (l1 * l1 + lc2 * lc2 + 2 * l1 * lc2 * c2) + I1 + I2;
-    const M12 = m2 * (lc2 * lc2 + l1 * lc2 * c2) + I2;
-    const M22 = m2 * lc2 * lc2 + I2;
-    const hh = m2 * l1 * lc2 * s2;
-    const C1 = -hh * (2 * x[2] * x[3] + x[3] * x[3]), C2 = hh * x[2] * x[2];
-    const G1 = -(m1 * lc1 + m2 * l1) * g * Math.sin(x[0]) - m2 * lc2 * g * Math.sin(x[0] + x[1]);
-    const G2 = -m2 * lc2 * g * Math.sin(x[0] + x[1]);
-    return [M11, M12, M22, C1, C2, G1, G2];
-  }
-  function f(x, u, e1) {
-    const [M11, M12, M22, C1, C2, G1, G2] = terms(x);
-    // Only the shoulder sees the motor torque u and the external disturbance e1.
-    // The elbow equation has nothing in it but inertia, coupling and gravity.
-    const r1 = u - b * x[2] - C1 - G1 + e1, r2 = -C2 - G2;
-    const det = M11 * M22 - M12 * M12;
-    return [x[2], x[3], (M22 * r1 - M12 * r2) / det, (-M12 * r1 + M11 * r2) / det];
-  }
-  function rk4(x, u, h, e1 = 0) {
-    const a = f(x, u, e1);
-    const k2 = f(x.map((v, i) => v + h / 2 * a[i]), u, e1);
-    const k3 = f(x.map((v, i) => v + h / 2 * k2[i]), u, e1);
-    const k4 = f(x.map((v, i) => v + h * k3[i]), u, e1);
-    return x.map((v, i) => v + h / 6 * (a[i] + 2 * k2[i] + 2 * k3[i] + k4[i]));
-  }
-  function energy(x) {
-    const [M11, M12, M22] = terms(x);
-    const T = 0.5 * (M11 * x[2] * x[2] + 2 * M12 * x[2] * x[3] + M22 * x[3] * x[3]);
-    const V = m1 * g * lc1 * Math.cos(x[0]) + m2 * g * (l1 * Math.cos(x[0]) + lc2 * Math.cos(x[0] + x[1]));
-    return T + V;
-  }
-  const err = (x) => [wrap(x[0]), wrap(x[1]), x[2], x[3]];
-  const quad = (z) => { let s = 0; for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) s += z[i] * P[i][j] * z[j]; return s; };
+  const err = (x, z = [0, 0, 0, 0]) => { z[0] = wrap(x[0]); z[1] = wrap(x[1]); z[2] = x[2]; z[3] = x[3]; return z; };
+  const cost = (z) => { let s = 0; for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) s += z[i] * P[i][j] * z[j]; return s; };
   const lqrU = (z) => -(K[0] * z[0] + K[1] * z[1] + K[2] * z[2] + K[3] * z[3]);
 
-  // ---------- controllers ----------
+  // Accelerations: pendubot_dynamics.m. e1 and e2 are disturbance torques on the shoulder and the elbow.
+  const acc = [0, 0];
+  function accel(q1, q2, w1, w2, u, c, e1, e2) {
+    const s2 = Math.sin(q2), c2 = Math.cos(q2), s12 = Math.sin(q1 + q2);
+    const M11 = c.a + c.d + 2 * c.h * c2, M12 = c.d + c.h * c2, M22 = c.d;
+    const r1 = u + e1 + c.h * s2 * (2 * w1 * w2 + w2 * w2) + c.p * Math.sin(q1) + c.s * s12 - B1 * w1;
+    const r2 = e2 - c.h * s2 * w1 * w1 + c.s * s12;
+    const det = M11 * M22 - M12 * M12;
+    acc[0] = (M22 * r1 - M12 * r2) / det;
+    acc[1] = (M11 * r2 - M12 * r1) / det;
+  }
+  // One RK4 step, in place
+  function rk4(x, u, h, c, e1 = 0, e2 = 0) {
+    const a = x[0], b = x[1], p = x[2], q = x[3], k = h / 2;
+    accel(a, b, p, q, u, c, e1, e2);
+    const p1 = acc[0], q1 = acc[1], pa = p + k * p1, qa = q + k * q1;
+    accel(a + k * p, b + k * q, pa, qa, u, c, e1, e2);
+    const p2 = acc[0], q2 = acc[1], pb = p + k * p2, qb = q + k * q2;
+    accel(a + k * pa, b + k * qa, pb, qb, u, c, e1, e2);
+    const p3 = acc[0], q3 = acc[1], pc = p + h * p3, qc = q + h * q3;
+    accel(a + h * pb, b + h * qb, pc, qc, u, c, e1, e2);
+    x[0] = a + h / 6 * (p + 2 * pa + 2 * pb + pc);
+    x[1] = b + h / 6 * (q + 2 * qa + 2 * qb + qc);
+    x[2] = p + h / 6 * (p1 + 2 * p2 + 2 * p3 + acc[0]);
+    x[3] = q + h / 6 * (q1 + 2 * q2 + 2 * q3 + acc[1]);
+  }
+  function energy(x, c) {
+    const c2 = Math.cos(x[1]);
+    return 0.5 * (c.a + c.d + 2 * c.h * c2) * x[2] * x[2] + (c.d + c.h * c2) * x[2] * x[3] + 0.5 * c.d * x[3] * x[3]
+      + c.p * Math.cos(x[0]) + c.s * Math.cos(x[0] + x[1]);
+  }
+
+  // ---------- swing-up: swingup_control.m ----------
   function swingup(x) {
-    const [M11, M12, M22, C1, C2, G1, G2] = terms(x);
-    const E = energy(x);
-    let v = -SW.kp * wrap(x[0]) - SW.kd * x[2] + SW.ke * (ETOP - E) * x[2];
-    // The motor can only change the energy by moving link 1, so when link 1 is still and link 2
-    // is spinning (elbow frictionless), drive link 1 with link 2's velocity to add or remove energy.
-    v += SW.kx * (ETOP - E) * x[3];
-    if (Math.abs(x[2]) < 0.05 && Math.abs(x[3]) < 0.05 && Math.abs(ETOP - E) > 0.2) v += 8;  // start pumping from rest
-    const q2dd = -(M12 * v + C2 + G2) / M22;
-    return M11 * v + M12 * q2dd + C1 + G1 + b * x[2];
+    const c = NOM, w1 = x[2], w2 = x[3], s2 = Math.sin(x[1]), c2 = Math.cos(x[1]), s12 = Math.sin(x[0] + x[1]);
+    const E = c.etop - energy(x, c);    // positive: too little energy
+    let v = -SW.kp * wrap(x[0]) - SW.kd * w1 + E * (SW.ke * w1 + SW.kx * w2);
+    if (Math.abs(w1) < 0.05 && Math.abs(w2) < 0.05 && Math.abs(E) > 0.2) v += SW.kick;   // start moving from rest
+    const M12 = c.d + c.h * c2;
+    const a2 = (-M12 * v - c.h * s2 * w1 * w1 + c.s * s12) / c.d;
+    return (c.a + c.d + 2 * c.h * c2) * v + M12 * a2 - c.h * s2 * (2 * w1 * w2 + w2 * w2) - c.p * Math.sin(x[0]) - c.s * s12 + B1 * w1;
   }
 
-  const tri = (v, c) => Math.max(0, 1 - Math.abs(v - c) / 0.5);
-  const CENT = [-1, -0.5, 0, 0.5, 1];
-  function memb(v) {
-    return CENT.map((c) => (c === -1 ? Math.min(1, Math.max(0, (-0.5 - v) / 0.5)) : c === 1 ? Math.min(1, Math.max(0, (v - 0.5) / 0.5)) : tri(v, c)));
+  // ---------- balance controllers: balance_torque.m, fuzzy_torque.m ----------
+  const newMem = () => ({ i: 0, plan: new Float64Array(NM.nb), wait: 0, solved: false });
+  function pid(z, mem) {
+    const a2 = z[0] + z[1], w2 = z[2] + z[3];
+    mem.i = Math.max(-0.5, Math.min(0.5, mem.i + z[0] * H));
+    return PID.kp1 * z[0] + PID.kd1 * z[2] + PID.kp2 * a2 + PID.kd2 * w2 + PID.ki1 * mem.i;
+  }
+  const IN = [-1, -0.4, 0, 0.4, 1], OUT = [-1, -0.5, 0, 0.5, 1];
+  function fuzzy(z) {
+    const unit = (v) => Math.max(-1, Math.min(1, v / FZ));
+    const e = unit(-(K[0] * z[0] + K[1] * z[1])), de = unit(-(K[2] * z[2] + K[3] * z[3]));
+    // Two neighbouring triangles are active on each input, so at most 4 of the 25 rules
+    let i = 0, j = 0;
+    while (i < 3 && e > IN[i + 1]) i++;
+    while (j < 3 && de > IN[j + 1]) j++;
+    const f = (e - IN[i]) / (IN[i + 1] - IN[i]), g = (de - IN[j]) / (IN[j + 1] - IN[j]);
+    let num = 0, den = 0;
+    for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) {
+      const w = Math.min(a ? f : 1 - f, b ? g : 1 - g);           // min AND
+      num += w * OUT[Math.max(0, Math.min(4, i + a + j + b - 2))];  // rule table: the labels add up, limited to NB and PB
+      den += w;
+    }
+    return FZ * num / den;
   }
 
-  const ctl = {
-    pidI: 0, nmV: null, nmT: 0, nmCost: 0,
-    reset() { this.pidI = 0; this.nmV = null; this.nmT = 0; },
-    pid(z) {
-      const a1 = z[0], a2 = z[0] + z[1], w1 = z[2], w2 = z[2] + z[3];
-      this.pidI = Math.max(-0.5, Math.min(0.5, this.pidI + a1 * H));
-      return -(PID.kp1 * a1 + PID.kd1 * w1 + PID.kp2 * a2 + PID.kd2 * w2 + PID.ki1 * this.pidI);
-    },
-    lqr(z) { return lqrU(z); },
-    fuzzy(z) {
-      // Mamdani-style 5x5 rule base on LQR-projected angle error and rate error,
-      // product inference, weighted-average defuzzification
-      const e = -(K[0] * z[0] + K[1] * z[1]), de = -(K[2] * z[2] + K[3] * z[3]);
-      const E = Math.max(-1, Math.min(1, e / FZ)), D = Math.max(-1, Math.min(1, de / FZ));
-      const mE = memb(E), mD = memb(D);
-      let num = 0, den = 0;
-      for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) {
-        const w = mE[i] * mD[j];
-        if (w > 0) { num += w * Math.max(-1, Math.min(1, CENT[i] + CENT[j])); den += w; }
+  // ---------- NMPC: nmpc_predict.m, nmpc_solve.m ----------
+  const NB = NM.nb, NR = 5 * NB * NM.per + 4, HJ = NM.h;
+  const wq = Q.map((q) => Math.sqrt(HJ * q)), wr = Math.sqrt(HJ * R);
+  const rx = new Float64Array(4), rz = [0, 0, 0, 0];
+  // Weighted residuals r and average LQR torque per block for the plan v. Returns the cost, sum(r^2).
+  function predict(z, v, r, base) {
+    rx[0] = z[0]; rx[1] = z[1]; rx[2] = z[2]; rx[3] = z[3];
+    let n = 0, J = 0;
+    for (let b = 0; b < NB; b++) {
+      let sum = 0;
+      for (let s = 0; s < NM.per; s++) {
+        err(rx, rz);
+        const ub = clampU(lqrU(rz)), u = clampU(ub + v[b]);
+        sum += ub / NM.per;
+        for (let i = 0; i < 4; i++) { const w = wq[i] * rz[i]; r[n++] = w; J += w * w; }
+        const w = wr * u; r[n++] = w; J += w * w;
+        rk4(rx, u, HJ, NOM);
       }
-      return den > 0 ? FZ * num / den : 0;
-    },
-    nmpc(x, z) {
-      // pre-stabilized NMPC: u = sat(-K z + v), v piecewise constant over NB blocks,
-      // horizon 0.2 s, re-solved at 50 Hz by gradient descent with backtracking
-      this.nmT += H;
-      if (this.nmV && this.nmT < NM.Ts - 1e-9) return lqrU(z) + this.nmV[0];
-      this.nmT = 0;
-      const nb = NM.NB, per = Math.round(NM.Hz / NM.NB / NM.h);
-      let v = this.nmV ? [...this.nmV.slice(1), 0] : new Array(nb).fill(0);
-      const cost = (vv) => {
-        let xx = x.slice(), J = 0;
-        for (let k = 0; k < nb; k++) for (let s = 0; s < per; s++) {
-          const zz = err(xx), u = clampU(lqrU(zz) + vv[k]);
-          J += NM.h * (QD[0] * zz[0] * zz[0] + QD[1] * zz[1] * zz[1] + QD[2] * zz[2] * zz[2] + QD[3] * zz[3] * zz[3] + RW * u * u);
-          xx = rk4(xx, u, NM.h);
-        }
-        return J + quad(err(xx));
-      };
-      let J = cost(v);
-      for (let it = 0; it < NM.iters; it++) {
-        const gr = v.map((_, k) => { const vp = v.slice(); vp[k] += 1e-2; return (cost(vp) - J) / 1e-2; });
-        let step = NM.step;
-        for (let t = 0; t < 5; t++) {
-          const vn = v.map((vk, k) => Math.max(-UMAX, Math.min(UMAX, vk - step * gr[k])));
-          const Jn = cost(vn);
-          if (Jn < J) { v = vn; J = Jn; break; }
-          step *= 0.4;
-        }
+      base[b] = sum;
+    }
+    err(rx, rz);
+    for (let i = 0; i < 4; i++) {
+      let w = 0;
+      for (let j = i; j < 4; j++) w += PC[i][j] * rz[j];
+      r[n++] = w; J += w * w;
+    }
+    return J;
+  }
+  const cand = () => ({ v: new Float64Array(NB), r: new Float64Array(NR), b: new Float64Array(NB), J: 0 });
+  let best = cand(), trial = cand();
+  const JAC = Array.from({ length: NB }, () => new Float64Array(NR)), scratch = new Float64Array(NB);
+  const HES = Array.from({ length: NB }, () => new Float64Array(NB)), step8 = new Float64Array(NB);
+  const LINE = [1, 0.5, 0.25, 0.1, 0.03];
+  const evaluate = (z, c) => { c.J = predict(z, c.v, c.r, c.b); };
+  const swap = () => { const t = best; best = trial; trial = t; };
+  // Gauss-Newton with a line search on the full nonlinear model. Changes plan in place.
+  function solve(z, plan) {
+    best.v.set(plan); evaluate(z, best);                          // old plan
+    trial.v.fill(0); evaluate(z, trial);                          // and plain LQR
+    if (trial.J < best.J) swap();
+    const v = new Float64Array(NB);
+    for (let it = 0; it < NM.iters; it++) {
+      v.set(best.v);
+      const Jv = best.J;
+      for (let k = 0; k < NB; k++) {                              // numerical Jacobian
+        const e = best.b[k] + v[k] >= 0 ? -1e-2 : 1e-2, g = JAC[k];
+        v[k] += e; predict(z, v, g, scratch); v[k] = best.v[k];
+        for (let n = 0; n < NR; n++) g[n] = (g[n] - best.r[n]) / e;
       }
-      this.nmV = v; this.nmCost = J;
-      return lqrU(z) + v[0];
-    },
-  };
+      let tr = 0;
+      for (let a = 0; a < NB; a++) {
+        const ga = JAC[a];
+        for (let b = 0; b <= a; b++) { const gb = JAC[b]; let s = 0; for (let n = 0; n < NR; n++) s += ga[n] * gb[n]; HES[a][b] = s; }
+        let s = 0; for (let n = 0; n < NR; n++) s += ga[n] * best.r[n];
+        step8[a] = -s; tr += HES[a][a];
+      }
+      const reg = 1e-3 * Math.max(1e-6, tr / NB);
+      for (let a = 0; a < NB; a++) {                              // Cholesky solve
+        for (let b = 0; b <= a; b++) {
+          let s = HES[a][b] + (a === b ? reg : 0);
+          for (let k = 0; k < b; k++) s -= HES[a][k] * HES[b][k];
+          HES[a][b] = a === b ? Math.sqrt(s) : s / HES[b][b];
+        }
+        let s = step8[a]; for (let k = 0; k < a; k++) s -= HES[a][k] * step8[k];
+        step8[a] = s / HES[a][a];
+      }
+      for (let a = NB - 1; a >= 0; a--) {
+        let s = step8[a]; for (let k = a + 1; k < NB; k++) s -= HES[k][a] * step8[k];
+        step8[a] = s / HES[a][a];
+      }
+      best.J = Infinity;                                          // the best of the five steps, better or not
+      for (const l of LINE) {
+        for (let k = 0; k < NB; k++) trial.v[k] = Math.max(-2 * UMAX, Math.min(2 * UMAX, v[k] + l * step8[k]));
+        evaluate(z, trial);
+        if (trial.J < best.J) swap();
+      }
+      if (best.J >= Jv * (1 - 1e-6)) { plan.set(v); return; }     // no more improvement: keep the previous plan
+    }
+    plan.set(best.v);
+  }
+  function nmpc(z, mem, every) {
+    mem.solved = mem.wait <= 0;
+    if (mem.solved) { solve(z, mem.plan); mem.wait = every; }
+    mem.wait--;
+    return clampU(lqrU(z)) + mem.plan[0];
+  }
+  const balance = (kind, z, mem, every = NM.every) =>
+    (kind === 'pid' ? pid(z, mem) : kind === 'fuzzy' ? fuzzy(z) : kind === 'nmpc' ? nmpc(z, mem, every) : lqrU(z));
+
+  // ---------- switching: can_balance.m, hybrid_controller.m ----------
+  // Would this controller hold the arm from here? Simulates 0.4 s ahead. LQR stands in for NMPC, which would be too slow.
+  function canBalance(kind, z) {
+    const x = Float64Array.from(z), e = [0, 0, 0, 0], mem = newMem(), k = kind === 'nmpc' ? 'lqr' : kind;
+    for (let n = 0; n < AHEAD; n++) {
+      if (cost(err(x, e)) > LOSE) return false;
+      rk4(x, clampU(balance(k, e, mem)), AHEAD_H, NOM);
+    }
+    return cost(err(x, e)) <= cost(z);
+  }
+  // One control step. s: { mode: 'swing' | 'balance', mem }. hold: true while the arm is held, so it can't be caught.
+  function control(kind, x, s, { hold = false, lose = LOSE, every = NM.every } = {}) {
+    const z = err(x), V = cost(z);
+    if (s.mode === 'swing' && !hold && V < CATCH && canBalance(kind, z)) { s.mode = 'balance'; s.mem = newMem(); }
+    else if (s.mode === 'balance' && V > lose) s.mode = 'swing';
+    s.mem.solved = false;
+    return clampU(s.mode === 'balance' ? balance(kind, z, s.mem, every) : swingup(x));
+  }
+
+  if (testing) { module.exports = { plant, control, rk4, newMem, wrap, H }; return; }
 
   // ---------- state ----------
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let x = reduce ? [0, 0, 0, 0] : [Math.PI - 0.02, 0, 0, 0];   // start hanging down: watch it swing up
-  let u = 0, mode = 'swing', kind = 'lqr', solveUs = 0, grab = null;
-  let running = true;   // false after a reset: the arm is frozen and the motor is off until started
-  const N = 600;   // 10 s of history at 60 Hz
+  const rad = Math.PI / 180;
+  const START = { up: 0, down: Math.PI, lean: 32 * rad };        // link 1 start angles
+  let x = Float64Array.from([reduce ? START.up : START.down, 0, 0, 0]);   // start hanging down: watch it swing up
+  const sup = { mode: reduce ? 'balance' : 'swing', mem: newMem() };
+  let u = 0, kind = 'lqr', solveUs = 0, grab = null;
+  let tip = 0, real = plant();          // extra mass on the tip (kg), and the arm that carries it
+  let pushLeft = 0, pushGlow = 0;       // control steps left of the push on joint 2
+  const PUSH = 0.05, PUSH_STEPS = 100;  // N·m for 0.1 s, the push test in the MATLAB project
+  let nmEvery = NM.every;               // steps between NMPC plans: 10 ms, or 20 ms on a slow device
+  let running = true;                   // false after a reset: the arm is frozen and the motor is off until started
+  const N = 600;                        // 10 s of history at 60 Hz
   const hist = { q1: new Float32Array(N), q2: new Float32Array(N), u: new Float32Array(N), e: new Float32Array(N) };
   let head = 0;
 
+  // Times how long the arm takes to get, and stay, within 2 deg of upright
+  const watch = { on: false, what: '', t: 0, last: 0 };
+  const startWatch = (what) => { watch.on = !!what; watch.what = what; watch.t = 0; watch.last = 0; };
+  if (!reduce) startWatch('Swing-up');
+  const changed = () => { if (running) { startWatch(''); say(IDLE); } };   // a time from two different setups means nothing
+
   // ---------- controller picker ----------
-  const picker = document.querySelectorAll('[data-ctl]');
-  const ctlNote = document.getElementById('ctl-note');
+  const NAMES = { pid: 'PID', lqr: 'LQR', nmpc: 'NMPC', fuzzy: 'Fuzzy' };
   const NOTES = {
     pid: 'Two PID loops, on the link 1 angle and the absolute link 2 angle, summed into one torque.',
     lqr: 'Full-state feedback from the Riccati solution on the linearized model.',
-    nmpc: 'Optimizes torque over a 0.2 s horizon on the full nonlinear model, re-solved 50 times a second.',
-    fuzzy: '25-rule fuzzy controller on angle error and rate error, with product inference.',
+    nmpc: 'Plans torque 0.4 s ahead on the full nonlinear model, with a new plan every 10 ms.',
+    fuzzy: '25 rules on the angle error and rate error, built from the LQR gains.',
+  };
+  const picker = document.querySelectorAll('[data-ctl]');
+  const ctlNote = document.getElementById('ctl-note');
+  const showNote = () => {
+    if (ctlNote) ctlNote.textContent = kind === 'nmpc' && nmEvery > NM.every
+      ? 'Plans torque 0.4 s ahead on the full nonlinear model. Planning every 20 ms instead of 10 to keep up on this device.' : NOTES[kind];
   };
   picker.forEach((btn) => btn.addEventListener('click', () => {
-    kind = btn.dataset.ctl; ctl.reset();
+    if (kind === btn.dataset.ctl) return;
+    kind = btn.dataset.ctl; sup.mem = newMem(); solveUs = 0; slow = 0; changed();
     picker.forEach((p) => p.setAttribute('aria-pressed', String(p === btn)));
-    if (ctlNote) ctlNote.textContent = NOTES[kind];
+    showNote();
   }));
 
   // ---------- reset and start ----------
@@ -182,29 +287,46 @@
   // button again, releases it.
   const resetBtns = document.querySelectorAll('[data-reset]');
   const startBtn = document.querySelector('[data-start]');
+  const pushBtn = document.querySelector('[data-push]');
   const rigNote = document.getElementById('rig-status');
+  const IDLE = 'Drag link 1, or press Push link 2.';
   let armed = null;
+  const say = (text) => { if (rigNote && rigNote.textContent !== text) rigNote.textContent = text; };
   function setButtons() {
     resetBtns.forEach((b) => b.setAttribute('aria-pressed', String(!running && armed === b.dataset.reset)));
     if (startBtn) startBtn.disabled = running;
-    if (rigNote) rigNote.textContent = running ? '' : 'Motor off. Press Start motor, or the same reset again.';
+    if (pushBtn) pushBtn.disabled = !running;
+    say(running ? IDLE : 'Motor off. Press Start motor, or the same position again.');
   }
   function resetTo(where) {
-    x = where === 'up' ? [0, 0, 0, 0] : [Math.PI, 0, 0, 0];
-    u = 0; grab = null; ctl.reset(); solveUs = 0;
-    mode = where === 'up' ? 'balance' : 'swing';
-    Object.values(hist).forEach((a) => a.fill(0));
-    if (where !== 'up') { hist.q1.fill(180); hist.e.fill(energy(x) - ETOP); }
+    x = Float64Array.from([START[where], 0, 0, 0]);
+    u = 0; grab = null; pushLeft = 0; pushGlow = 0; solveUs = 0; startWatch('');
+    sup.mode = where === 'down' ? 'swing' : 'balance'; sup.mem = newMem();
+    hist.q1.fill(x[0] / rad); hist.q2.fill(0); hist.u.fill(0); hist.e.fill(energy(x, real) - real.etop);
     running = false; armed = where; setButtons();
   }
   function startMotor() {
     if (running) return;
-    running = true; armed = null; last = performance.now(); setButtons();
+    running = true; startWatch({ down: 'Swing-up', lean: '32° lean' }[armed] || ''); armed = null;
+    last = performance.now(); setButtons();
   }
   resetBtns.forEach((b) => b.addEventListener('click', () => {
     if (!running && armed === b.dataset.reset) startMotor(); else resetTo(b.dataset.reset);
   }));
   if (startBtn) startBtn.addEventListener('click', startMotor);
+
+  // ---------- push on joint 2, and extra mass on the tip ----------
+  if (pushBtn) pushBtn.addEventListener('click', () => {
+    if (!running) return;
+    pushLeft = PUSH_STEPS; pushGlow = 0.45; startWatch('Push'); say(IDLE);
+  });
+  const massBtns = document.querySelectorAll('[data-mass]');
+  massBtns.forEach((btn) => btn.addEventListener('click', () => {
+    if (tip === Number(btn.dataset.mass)) return;
+    tip = Number(btn.dataset.mass); real = plant(tip); changed();
+    massBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+    if (!running) hist.e.fill(energy(x, real) - real.etop);
+  }));
 
   // ---------- drawing setup ----------
   const sA = document.getElementById('scope-a'), sB = document.getElementById('scope-b');
@@ -229,10 +351,10 @@
   size();
 
   const geom = () => {
-    const scale = Hh * 0.44 / (l1 + l2), bx = W / 2, by = Hh * 0.5;
-    const p1 = [bx + l1 * scale * Math.sin(x[0]), by - l1 * scale * Math.cos(x[0])];
+    const scale = Hh * 0.44 / (L1 + L2), bx = W / 2, by = Hh * 0.5;
+    const p1 = [bx + L1 * scale * Math.sin(x[0]), by - L1 * scale * Math.cos(x[0])];
     const a2 = x[0] + x[1];
-    const p2 = [p1[0] + l2 * scale * Math.sin(a2), p1[1] - l2 * scale * Math.cos(a2)];
+    const p2 = [p1[0] + L2 * scale * Math.sin(a2), p1[1] - L2 * scale * Math.cos(a2)];
     return { scale, bx, by, p1, p2 };
   };
 
@@ -242,16 +364,16 @@
   const toLocal = (ev) => { const r = cv.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; };
   let grabS = 0;   // where on link 1 it was grabbed, metres from the shoulder
   cv.addEventListener('pointerdown', (ev) => {
-    const [mx, my] = toLocal(ev), { scale, bx, by, p1 } = geom();
+    const [mx, my] = toLocal(ev), { bx, by, p1 } = geom();
     const dx = p1[0] - bx, dy = p1[1] - by, len2 = dx * dx + dy * dy;
     const t = Math.max(0, Math.min(1, ((mx - bx) * dx + (my - by) * dy) / len2));
     const cx = bx + t * dx, cy = by + t * dy;
     if (!running || Math.hypot(mx - cx, my - cy) > 36) return;
-    grabS = Math.max(0.25, t) * l1;
-    grab = [mx, my]; cv.setPointerCapture(ev.pointerId); ev.preventDefault();
+    grabS = Math.max(0.25, t) * L1;
+    grab = [mx, my]; startWatch(''); say(IDLE); cv.setPointerCapture(ev.pointerId); ev.preventDefault();
   });
   cv.addEventListener('pointermove', (ev) => { if (grab) grab = toLocal(ev); });
-  const release = () => { grab = null; };
+  const release = () => { if (grab) startWatch('Shove'); grab = null; };
   cv.addEventListener('pointerup', release);
   cv.addEventListener('pointercancel', release);
 
@@ -268,22 +390,29 @@
   }
 
   // ---------- step ----------
+  let owed = 0;   // simulated time still to run, so no fraction of a step is lost between frames
   function step(dt) {
-    const n = Math.round(dt / H);
-    let t0 = performance.now(), calls = 0;
-    for (let i = 0; i < n; i++) {
-      const z = err(x), V = quad(z);
-      if (mode === 'balance' && V > LOSE) mode = 'swing';
-      if (mode === 'swing' && V < CATCH && !grab) { mode = 'balance'; ctl.reset(); }
+    owed += dt;
+    while (owed >= H) {
+      owed -= H;
       const c0 = performance.now();
-      u = clampU(mode === 'balance' ? (kind === 'nmpc' ? ctl.nmpc(x, z) : ctl[kind](z)) : swingup(x));
+      u = control(kind, x, sup, { hold: !!grab, every: nmEvery });
       const us = (performance.now() - c0) * 1000;
-      // NMPC only solves every 20 ms, so time its solves; time every update for the others
-      if (!(mode === 'balance' && kind === 'nmpc') || ctl.nmT === 0) solveUs = 0.85 * solveUs + 0.15 * us;
-      calls++;
-      x = rk4(x, u, H, external());
+      // NMPC only plans every 10 ms, so time its plans; time every update for the others
+      if (!(sup.mode === 'balance' && kind === 'nmpc')) solveUs = 0.98 * solveUs + 0.02 * us;
+      else if (sup.mem.solved) solveUs = 0.9 * solveUs + 0.1 * us;
+      const pushing = pushLeft > 0;
+      rk4(x, u, H, real, external(), pushing ? PUSH : 0);
+      if (pushing) { pushLeft--; continue; }                      // the clock starts when the push ends
+      if (watch.on) {
+        watch.t += H;
+        if (Math.max(Math.abs(wrap(x[0])), Math.abs(wrap(x[1]))) > 2 * rad) watch.last = watch.t;
+        else if (watch.t - watch.last >= 1) {                     // stayed there for a second
+          say(watch.last ? `${watch.what}: within 2° after ${(watch.last + H).toFixed(2)} s with ${NAMES[kind]}.` : `${watch.what}: never left 2° with ${NAMES[kind]}.`);
+          watch.on = false;
+        }
+      }
     }
-    return performance.now() - t0;
   }
 
   // ---------- draw ----------
@@ -294,7 +423,7 @@
     ctx.fillStyle = col.rule; ctx.fillRect(bx - 70, by + 18, 140, 8);
     ctx.fillStyle = col.steel; ctx.fillRect(bx - 9, by, 18, 22);
     ctx.setLineDash([4, 6]); ctx.strokeStyle = col.rule; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.arc(bx, by, (l1 + l2) * scale, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+    ctx.beginPath(); ctx.arc(bx, by, (L1 + L2) * scale, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
     if (grab) {
       const gx = bx + grabS * scale * Math.sin(x[0]), gy = by - grabS * scale * Math.cos(x[0]);
       ctx.strokeStyle = col.signal; ctx.lineWidth = 1.5; ctx.setLineDash([3, 4]);
@@ -306,6 +435,9 @@
     ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(p1[0], p1[1]); ctx.stroke();
     ctx.strokeStyle = col.link; ctx.lineWidth = 11;
     ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.stroke();
+    if (tip > 0) {                                                // extra mass, area in proportion
+      ctx.fillStyle = col.ch2; ctx.beginPath(); ctx.arc(p2[0], p2[1], 30 * Math.sqrt(tip), 0, Math.PI * 2); ctx.fill();
+    }
     ctx.fillStyle = col.signal; ctx.beginPath(); ctx.arc(bx, by, 12, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = col.plate; ctx.beginPath(); ctx.arc(bx, by, 4, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = col.plate; ctx.strokeStyle = col.ink; ctx.lineWidth = 3;
@@ -315,8 +447,17 @@
       const span = Math.min(Math.abs(u) / UMAX, 1) * Math.PI * 0.9;
       ctx.beginPath(); ctx.arc(bx, by, 21, -Math.PI / 2, -Math.PI / 2 + Math.sign(u) * span, u < 0); ctx.stroke();
     }
+    if (pushGlow > 0) {                                           // clockwise arrow around the elbow
+      const r = 20, a = 0.9;
+      ctx.globalAlpha = Math.min(1, pushGlow / 0.25); ctx.strokeStyle = ctx.fillStyle = col.ch2; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(p1[0], p1[1], r, -Math.PI * 0.8, a - 0.25); ctx.stroke();
+      const ax = p1[0] + r * Math.cos(a), ay = p1[1] + r * Math.sin(a), tx = -Math.sin(a), ty = Math.cos(a);
+      ctx.beginPath(); ctx.moveTo(ax + 5 * tx, ay + 5 * ty);
+      ctx.lineTo(ax - 7 * tx + 7 * ty, ay - 7 * ty - 7 * tx); ctx.lineTo(ax - 7 * tx - 7 * ty, ay - 7 * ty + 7 * tx);
+      ctx.fill(); ctx.globalAlpha = 1;
+    }
   }
-  function drawScope(c, el, series, label) {
+  function drawScope(c, el, series) {
     const [w, h] = dims.get(el);
     c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
     c.strokeStyle = 'rgba(255,247,232,.1)'; c.lineWidth = 1;
@@ -336,33 +477,40 @@
   const T = {};
   ['mode', 'q1', 'q2', 'w1', 'w2', 'u', 'e', 'solve'].forEach((k) => { T[k] = document.getElementById('t-' + k); });
   const fx = (v, d) => (Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d);
-  const deg = (r) => fx(r * 180 / Math.PI, 1) + '°';
+  const deg = (r) => fx(r / rad, 1) + '°';
   const MODE = { swing: 'Swinging up', balance: 'Balancing' };
   setButtons();
 
-  let last = performance.now(), acc = 0, visible = true, tick = 0;
+  let last = performance.now(), acc60 = 0, visible = true, tick = 0, slow = 0;
   new IntersectionObserver((es) => { visible = es[0].isIntersecting; }).observe(cv);
   function frame(now) {
-    const dt = Math.min((now - last) / 1000, 1 / 20); last = now;
+    const dt = Math.max(0, Math.min((now - last) / 1000, 1 / 20)); last = now;
     if (visible && !document.hidden) {
-      if (running) step(dt);
-      acc += dt;
-      while (acc >= 1 / 60) {
-        acc -= 1 / 60;
-        const z = err(x);
-        hist.q1[head] = z[0] * 180 / Math.PI; hist.q2[head] = z[1] * 180 / Math.PI;
-        hist.u[head] = u; hist.e[head] = energy(x) - ETOP; head = (head + 1) % N;
+      if (running) {
+        const c0 = performance.now();
+        step(dt);
+        // If NMPC planning takes over 60% of real time for about half a second, plan half as often
+        if (kind === 'nmpc' && sup.mode === 'balance' && nmEvery === NM.every) {
+          slow = performance.now() - c0 > 600 * dt ? slow + dt : Math.max(0, slow - dt);
+          if (slow > 0.5) { nmEvery = 2 * NM.every; showNote(); }
+        }
+      }
+      pushGlow = Math.max(0, pushGlow - dt);
+      acc60 += dt;
+      while (acc60 >= 1 / 60) {
+        acc60 -= 1 / 60;
+        hist.q1[head] = wrap(x[0]) / rad; hist.q2[head] = wrap(x[1]) / rad;
+        hist.u[head] = u; hist.e[head] = energy(x, real) - real.etop; head = (head + 1) % N;
       }
       drawRig();
-      drawScope(cA, sA, [[hist.q1, col.ch1, 180], [hist.q2, col.ch2, 180]], 'θ₁  θ₂   ±180°   10 s');
-      drawScope(cB, sB, [[hist.u, col.ch1, UMAX], [hist.e, col.ch2, 1.5]], 'τ ±3 N·m   E − E_top ±1.5 J');
+      drawScope(cA, sA, [[hist.q1, col.ch1, 180], [hist.q2, col.ch2, 180]]);
+      drawScope(cB, sB, [[hist.u, col.ch1, UMAX], [hist.e, col.ch2, 1.5]]);
       if (++tick % 6 === 0) {
-        const z = err(x);
-        T.mode.textContent = !running ? 'Motor off' : grab ? 'Held' : MODE[mode];
-        T.mode.dataset.mode = !running ? 'off' : grab ? 'held' : mode;
-        T.q1.textContent = deg(z[0]); T.q2.textContent = deg(z[1]);
+        T.mode.textContent = !running ? 'Motor off' : grab ? 'Held' : MODE[sup.mode];
+        T.mode.dataset.mode = !running ? 'off' : grab ? 'held' : sup.mode;
+        T.q1.textContent = deg(wrap(x[0])); T.q2.textContent = deg(wrap(x[1]));
         T.w1.textContent = fx(x[2], 2); T.w2.textContent = fx(x[3], 2);
-        T.u.textContent = fx(u, 2); T.e.textContent = fx(energy(x) - ETOP, 3);
+        T.u.textContent = fx(u, 2); T.e.textContent = fx(energy(x, real) - real.etop, 3);
         T.solve.textContent = solveUs < 1 ? '< 1' : solveUs < 10 ? solveUs.toFixed(1) : Math.round(solveUs).toString();
       }
     }

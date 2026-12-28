@@ -59,19 +59,23 @@ All colors, type sizes, spacing, radii and animation timings are CSS variables a
 
 ## The hero simulation
 
-`main.js` simulates the Pendubot with two equal 6061 aluminum links (each 11 in long, 2 in × 1/4 in) at 1 kHz with RK4 and a 3 N·m motor limit.
+`main.js` simulates the Pendubot with two equal aluminum links (each 11 in long, 2 in × 1/4 in) at 1 kHz with RK4 and a 3 N·m motor limit. It is a simulation only: the masses, friction and motor limit are assumed, not measured.
 
-The motor torque acts on the shoulder only. The elbow is a free, frictionless pin: link 2 moves only under gravity and the motion of link 1. Visitors can grab and shove link 1 only. A force on link 1 enters the equations as a shoulder torque (τ = Jᵀ F), so nothing ever acts on the elbow directly.
+The controllers, gains and switching rule follow the MATLAB project, https://github.com/honwesley/pendubot. `tests/check.cjs` in `pendubot-web-demo.zip` (not stored in this repo) compares the simulation with the MATLAB results: `node check.cjs _build/pendubot.js`, plus `--all` for the runs from many starts.
+
+The motor torque acts on the shoulder only. The elbow is a free, frictionless pin. Visitors can drag link 1 only, and a force on link 1 enters the equations as a shoulder torque (τ = Jᵀ F). The one outside torque on the elbow is **Push link 2**, which applies 0.05 N·m for 0.1 s.
+
+**Extra tip mass** adds 0.05, 0.1 or 0.2 kg to the end of link 2. The controllers keep using the model without it.
 
 The motor never switches off. A supervisor switches between two modes:
 
 - **Swing-up:** energy pumping through collocated partial feedback linearization of the shoulder. Because the motor can only change the arm's energy by moving link 1, the commanded link 1 acceleration includes a term proportional to link 2's velocity times the energy error. Without it, link 1 could sit still while link 2 spins forever over the frictionless elbow.
-- **Balance:** the controller picked in the panel. It takes over once the LQR cost-to-go xᵀPx drops below 40, and hands back to swing-up above 120.
+- **Balance:** the controller picked in the panel. It takes over once the LQR cost-to-go xᵀPx is below 40 **and** a 0.4 s simulation ahead says the controller will hold the arm. It hands back to swing-up above 120.
   - **PID:** two PID loops, on the link 1 angle and the absolute link 2 angle, with the integral on link 1.
   - **LQR:** Q = diag(10, 40, 1, 1), R = 2, on the linearization about upright.
-  - **NMPC:** pre-stabilized nonlinear MPC: u = sat(−Kx + v), with v piecewise constant over four blocks of a 0.2 s horizon, re-solved at 50 Hz by gradient descent on the full nonlinear model.
-  - **Fuzzy:** 5×5 rule base on the LQR-projected angle error and rate error, with product inference and weighted-average defuzzification.
+  - **NMPC:** pre-stabilized nonlinear MPC: u = sat(sat(−Kx) + v), with v piecewise constant over 8 blocks of a 0.4 s horizon. It makes a new plan every 10 ms by Gauss-Newton with a line search on the full nonlinear model. On a slow device it plans every 20 ms, and the panel says so.
+  - **Fuzzy:** 25 rules on the LQR-projected angle error and rate error, with min AND and a weighted average. The input peaks are at 0, ±0.4 and ±1.
 
-**Reset upright** and **Reset hanging** put the arm in that position with the motor off and time frozen. Upright would otherwise fall at once. **Start motor**, or the same reset button again, releases it.
+**Start from** puts the arm hanging, upright or at a 32° lean, with the motor off and time frozen. Upright would otherwise fall at once. **Start motor**, or the same position button again, releases it.
 
-Gains were tuned offline on the same model. Each controller recovered from hanging straight down, from link 2 spinning at up to 20 rad/s, and from random states up to 10 rad/s on link 1 and 20 rad/s on link 2. The slowest recovery was 7.7 s (PID); LQR, NMPC and fuzzy all recovered within 6 s. The simulation code also lives in `_build/pendubot.js` for reference.
+The simulation code also lives in `_build/pendubot.js` for reference.

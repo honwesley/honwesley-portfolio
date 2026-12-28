@@ -382,6 +382,11 @@ p { text-wrap: pretty; }
 .telemetry dd[data-mode="swing"], .telemetry dd[data-mode="held"] { color: var(--copper-light); }
 .telemetry dd[data-mode="off"] { color: var(--on-dark-muted); }
 .rig figcaption { padding: var(--s3) var(--s4) var(--s4); font-family: var(--sans); font-size: .84rem; line-height: 1.45; color: var(--on-dark-muted); }
+.rig-label { flex: none; font-family: var(--sans); font-size: .85rem; line-height: 1.4; color: var(--on-dark-muted); }
+.rig > .rig-status { padding: var(--s3) var(--s4); border-top: 1px solid var(--dark-line); }
+.push-btn { background: transparent; color: var(--on-dark); border-color: var(--on-dark-muted); }
+.push-btn:hover:not(:disabled) { background: rgba(244, 239, 228, .08); border-color: var(--on-dark-muted); }
+.rig figcaption a { color: var(--on-dark); }
 @container (max-width: 560px) {
   .telemetry { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .telemetry div:nth-child(4n) { border-right: 1px solid var(--dark-line); }

@@ -263,13 +263,25 @@ SIM = """<figure class="rig" aria-labelledby="rig-cap">
     <p class="ctl-note" id="ctl-note">Full-state feedback from the Riccati solution on the linearized model.</p>
   </div>
   <div class="rig-bar rig-actions">
-    <div class="seg" role="group" aria-label="Reset position">
-      <button type="button" data-reset="up" aria-pressed="false">Reset upright</button>
-      <button type="button" data-reset="down" aria-pressed="false">Reset hanging</button>
+    <span class="rig-label" id="rig-l-start">Start from</span>
+    <div class="seg" role="group" aria-labelledby="rig-l-start">
+      <button type="button" data-reset="down" aria-pressed="false">Hanging</button>
+      <button type="button" data-reset="up" aria-pressed="false">Upright</button>
+      <button type="button" data-reset="lean" aria-pressed="false">32° lean</button>
     </div>
     <button type="button" class="start-btn" data-start disabled>Start motor</button>
-    <p class="rig-status" id="rig-status" aria-live="polite"></p>
   </div>
+  <div class="rig-bar rig-actions">
+    <span class="rig-label" id="rig-l-mass">Extra tip mass, kg</span>
+    <div class="seg" role="group" aria-labelledby="rig-l-mass">
+      <button type="button" data-mass="0" aria-pressed="true">0</button>
+      <button type="button" data-mass="0.05" aria-pressed="false">0.05</button>
+      <button type="button" data-mass="0.1" aria-pressed="false">0.1</button>
+      <button type="button" data-mass="0.2" aria-pressed="false">0.2</button>
+    </div>
+    <button type="button" class="start-btn push-btn" data-push>Push link 2</button>
+  </div>
+  <p class="rig-status" id="rig-status" aria-live="polite">Drag link 1, or press Push link 2.</p>
   <div class="scopes">
     <div class="scope">
       <p class="scope-h"><b>Joint angles</b><span><i class="sw ch1"></i>θ₁ link 1</span><span><i class="sw ch2"></i>θ₂ link 2</span><span class="scale">±180°, last 10 s</span></p>
@@ -290,7 +302,7 @@ SIM = """<figure class="rig" aria-labelledby="rig-cap">
     <div><dt>ω₂, rad/s</dt><dd id="t-w2">0.00</dd></div>
     <div><dt>E − E<sub>top</sub>, J</dt><dd id="t-e">0.000</dd></div>
   </dl>
-  <figcaption id="rig-cap">My Pendubot, simulated live at 1 kHz with two equal 11 in aluminum links and a 3 N·m motor limit. The motor drives the shoulder only; the elbow is a free, frictionless pin moved by nothing but gravity and link 1. When the arm falls, an energy-based swing-up brings it back and hands off to the controller you pick.</figcaption>
+  <figcaption id="rig-cap">A simulation, not a real machine. It runs at 1 kHz with two equal 11 in aluminum links. The masses, friction and 3 N·m motor limit are assumed, not measured. The motor drives the shoulder only, and the elbow swings free. The controllers don't know about the extra tip mass. The code and the MATLAB results are on <a href="https://github.com/honwesley/pendubot">GitHub</a>.</figcaption>
 </figure>"""
 
 
@@ -377,8 +389,8 @@ def build_home():
       <p>This is my Pendubot, running live in your browser: two links, one motor at the shoulder, and a free elbow. Pick a controller and try to knock it over.</p>
       <ol class="how">
         <li>Choose PID, LQR, NMPC or fuzzy control.</li>
-        <li>Grab link 1 and shove it, as hard as you like.</li>
-        <li>Watch the scopes and telemetry as it recovers, or reset it upright or hanging and start the motor yourself.</li>
+        <li>Drag link 1, push link 2, or add mass that the controller doesn't know about.</li>
+        <li>Start from a 32° lean. NMPC catches it. The others fall and swing back up.</li>
       </ol>
       <a class="more-link more-link-dark" href="projects/pendubot.html">Read the Pendubot write-up {ARROW}</a>
     </div>
@@ -504,7 +516,7 @@ def build_project(idx):
     <div class="showcase-text">
       {label("Interactive", dark=True)}
       <h2 id="try-h" class="section-h">Try it</h2>
-      <p>The same dynamics, running in your browser. Pick a controller, then grab link 1 and shove it as hard as you like. The elbow is unactuated, so link 2 only reacts through the dynamics. Watch the telemetry as it swings back up and catches.</p>
+      <p>The same simulation as my MATLAB model, running in your browser. Pick a controller, then drag link 1 or push link 2. Try the 32° lean: NMPC catches it, while the others fall and swing back up. Extra tip mass shows what happens when the model is wrong.</p>
     </div>
     {SIM}
   </div>
