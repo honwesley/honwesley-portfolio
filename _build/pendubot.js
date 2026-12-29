@@ -8,7 +8,7 @@
      - swing-up: energy pumping through collocated partial feedback linearization of the shoulder
      - balance: the selected controller (PID, LQR, NMPC or fuzzy), once a short simulation
        ahead says that it will hold the arm
-   The motor torque acts on the shoulder only. The elbow is a free, frictionless pin.
+   The motor torque acts on the shoulder only. The elbow has no motor, only a little friction.
    ========================================================= */
 (() => {
   const cv = typeof document === 'undefined' ? null : document.getElementById('pendubot');
@@ -20,7 +20,7 @@
   const G = 9.81, L1 = 11 * 0.0254, L2 = 11 * 0.0254;
   const m1 = 2700 * L1 * 0.0508 * 0.00635, m2 = 2700 * L2 * 0.0508 * 0.00635;
   const lc1 = L1 / 2, lc2 = L2 / 2, I1 = m1 * L1 * L1 / 12, I2 = m2 * L2 * L2 / 12;
-  const B1 = 0.002;                     // N·m·s/rad at the shoulder, none at the elbow
+  const B1 = 0.002, B2 = 0.0014;        // N·m·s/rad, shoulder and elbow friction
   const UMAX = 3;                       // N·m
   const H = 0.001;                      // s, physics and control step (1 kHz)
   // Plant constants with a point mass (kg) on the tip of link 2: params.m, add_tip_mass.m
@@ -38,20 +38,20 @@
   const NOM = plant();                  // what the controllers believe, whatever is on the tip
 
   // ---------- gains: controller_params.m ----------
-  const K = [-29.3109363377075169, -25.2123135183371687, -6.46627094020192317, -3.42211350820795701];  // LQR, Q = diag(10, 40, 1, 1), R = 2
-  const P = [[190.330031861651037, 124.401890991577673, 41.2867947884023749, 16.7745644205963096],     // Riccati solution: V = z'Pz
-             [124.401890991577673, 89.5023813144395461, 27.4683733898325357, 11.2108608630768511],
-             [41.2867947884023749, 27.4683733898325357, 9.11719395869054949, 3.70420219045422527],
-             [16.7745644205963096, 11.2108608630768511, 3.70420219045422527, 1.51201850256732651]];
-  const PC = [[13.7960150718115351, 9.0172336246398892, 2.99266089327206464, 1.21589925302927826],     // chol(P)
-              [0, 2.86214588606229281, 0.168702426464755972, 0.0862336317965543553],
-              [0, 0, 0.364299640235207445, 0.13966586075954332],
-              [0, 0, 0, 0.0816377188292382594]];
+  const K = [-30.29586874990222, -26.19724593052928, -6.6802155543927695, -3.5032286340973524];  // LQR, Q = diag(10, 40, 1, 1), R = 2
+  const P = [[203.14348173827764, 135.0334839206604, 44.09855899093712, 17.90800169729357],     // Riccati solution: V = z'Pz
+             [135.0334839206604, 98.00580796831072, 29.803336229336367, 12.153577594561726],
+             [44.09855899093712, 29.803336229336367, 9.734177421831816, 3.952892231609775],
+             [17.90800169729357, 12.153577594561726, 3.952892231609775, 1.612213618608667]];
+  const PC = [[14.252841181261989, 9.474144993503964, 3.094018829657127, 1.2564513607881194],     // chol(P)
+              [0, 2.871651895751728, 0.1706868528384049, 0.08697963201571739],
+              [0, 0, 0.3634431204839054, 0.13911883396193422],
+              [0, 0, 0, 0.0813885141394802]];
   const Q = [10, 40, 1, 1], R = 2;
   const PID = { kp1: 3.2789, kd1: 2.58753, ki1: 2, kp2: 25.21231, kd2: 3.42211 };
   const FZ = 30;                        // N·m, fuzzy input and output scale
   const NM = { nb: 8, per: 10, h: 0.005, every: 10, iters: 3 };   // 0.4 s horizon, 8 blocks, a new plan every 10 ms
-  const SW = { kp: 6, kd: 4, ke: 80, kx: 8, kick: 8 };
+  const SW = { kp: 4, kd: 1.6, ke: 4.6, kx: 3, kick: 8 };
   const CATCH = 40, LOSE = 120, AHEAD = 200, AHEAD_H = 0.002;     // hand-off thresholds on V, 0.4 s look-ahead
 
   const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -66,7 +66,7 @@
     const s2 = Math.sin(q2), c2 = Math.cos(q2), s12 = Math.sin(q1 + q2);
     const M11 = c.a + c.d + 2 * c.h * c2, M12 = c.d + c.h * c2, M22 = c.d;
     const r1 = u + e1 + c.h * s2 * (2 * w1 * w2 + w2 * w2) + c.p * Math.sin(q1) + c.s * s12 - B1 * w1;
-    const r2 = e2 - c.h * s2 * w1 * w1 + c.s * s12;
+    const r2 = e2 - c.h * s2 * w1 * w1 + c.s * s12 - B2 * w2;
     const det = M11 * M22 - M12 * M12;
     acc[0] = (M22 * r1 - M12 * r2) / det;
     acc[1] = (M11 * r2 - M12 * r1) / det;
@@ -99,7 +99,7 @@
     let v = -SW.kp * wrap(x[0]) - SW.kd * w1 + E * (SW.ke * w1 + SW.kx * w2);
     if (Math.abs(w1) < 0.05 && Math.abs(w2) < 0.05 && Math.abs(E) > 0.2) v += SW.kick;   // start moving from rest
     const M12 = c.d + c.h * c2;
-    const a2 = (-M12 * v - c.h * s2 * w1 * w1 + c.s * s12) / c.d;
+    const a2 = (-M12 * v - c.h * s2 * w1 * w1 + c.s * s12 - B2 * w2) / c.d;
     return (c.a + c.d + 2 * c.h * c2) * v + M12 * a2 - c.h * s2 * (2 * w1 * w2 + w2 * w2) - c.p * Math.sin(x[0]) - c.s * s12 + B1 * w1;
   }
 
@@ -241,7 +241,7 @@
   // ---------- state ----------
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const rad = Math.PI / 180;
-  const START = { up: 0, down: Math.PI, lean: 32 * rad };        // link 1 start angles
+  const START = { up: 0, down: Math.PI, lean: 30 * rad };        // link 1 start angles
   let x = Float64Array.from([reduce ? START.up : START.down, 0, 0, 0]);   // start hanging down: watch it swing up
   const sup = { mode: reduce ? 'balance' : 'swing', mem: newMem() };
   let u = 0, kind = 'lqr', solveUs = 0, grab = null;
@@ -307,7 +307,7 @@
   }
   function startMotor() {
     if (running) return;
-    running = true; startWatch({ down: 'Swing-up', lean: '32° lean' }[armed] || ''); armed = null;
+    running = true; startWatch({ down: 'Swing-up', lean: '30° lean' }[armed] || ''); armed = null;
     last = performance.now(); setButtons();
   }
   resetBtns.forEach((b) => b.addEventListener('click', () => {

@@ -95,7 +95,7 @@
   <span class="card-body">
     <span class="card-cat">Controls, Mechanical, Embedded, PCB design</span>
     <h3 class="card-title">Underactuated Pendubot</h3>
-    <span class="card-short">Two links, one motor. Balancing the free link through the dynamics of the driven one.</span>
+    <span class="card-short">A simulated two-link arm with one motor that swings itself up and balances.</span>
     <span class="card-meta"><span>2026</span><svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
   </span>
 </a>
@@ -125,11 +125,11 @@
     <div class="showcase-text">
       <p class="label label-dark"><span class="idx">02</span>Interactive engineering</p>
       <h2 id="sim-h" class="section-h">Explore the control system</h2>
-      <p>This is my Pendubot, running live in your browser: two links, one motor at the shoulder, and a free elbow. Pick a controller and try to knock it over.</p>
+      <p>This is my Pendubot simulation, running live in your browser: two links, one motor at the shoulder, and a free elbow. Pick a controller and try to knock it over.</p>
       <ol class="how">
         <li>Choose PID, LQR, NMPC or fuzzy control.</li>
         <li>Drag link 1, push link 2, or add mass that the controller doesn't know about.</li>
-        <li>Start from a 32° lean. NMPC catches it. The others fall and swing back up.</li>
+        <li>Start from a 30° lean. NMPC catches it. The others fall and swing back up.</li>
       </ol>
       <a class="more-link more-link-dark" href="projects/pendubot.html">Read the Pendubot write-up <svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
     </div>
@@ -152,7 +152,7 @@
     <div class="seg" role="group" aria-labelledby="rig-l-start">
       <button type="button" data-reset="down" aria-pressed="false">Hanging</button>
       <button type="button" data-reset="up" aria-pressed="false">Upright</button>
-      <button type="button" data-reset="lean" aria-pressed="false">32° lean</button>
+      <button type="button" data-reset="lean" aria-pressed="false">30° lean</button>
     </div>
     <button type="button" class="start-btn" data-start disabled>Start motor</button>
   </div>
@@ -187,7 +187,7 @@
     <div><dt>ω₂, rad/s</dt><dd id="t-w2">0.00</dd></div>
     <div><dt>E − E<sub>top</sub>, J</dt><dd id="t-e">0.000</dd></div>
   </dl>
-  <figcaption id="rig-cap">A simulation, not a real machine. It runs at 1 kHz with two equal 11 in aluminum links. The masses, friction and 3 N·m motor limit are assumed, not measured. The motor drives the shoulder only, and the elbow swings free. The controllers don't know about the extra tip mass. The code and the MATLAB results are on <a href="https://github.com/honwesley/pendubot" target="_blank" rel="noopener noreferrer">GitHub<span class="sr-only"> (opens in a new tab)</span></a>.</figcaption>
+  <figcaption id="rig-cap">A simulation, not a real machine. It runs at 1 kHz with two equal 11 in aluminum links. The masses, friction and 3 N·m motor limit are assumed, not measured. The motor drives the shoulder only. The elbow has no motor, just a little friction. The controllers don't know about the extra tip mass. The code and the MATLAB results are on <a href="https://github.com/honwesley/pendubot" target="_blank" rel="noopener noreferrer">GitHub<span class="sr-only"> (opens in a new tab)</span></a>.</figcaption>
 </figure>
   </div>
 </section>
@@ -229,6 +229,6 @@
   <img alt="">
   <p class="lb-cap"></p>
 </dialog>
-<script src="main.js?v=634909a6"></script>
+<script src="main.js?v=7e6fe676"></script>
 </body>
 </html>

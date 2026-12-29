@@ -10,6 +10,7 @@ Fields
   cover     image used on the tile and as the page hero (assets/img/...)
   images    [(file, alt), ...] gallery, shown as numbered figures on the project page
   video     optional mp4 in assets/video
+  video_h   optional heading above the video ("On track" if left out)
   summary   opening paragraph
   sections  [{"h": heading, "p": text | "list": [...] | "ol": [(bold, text)] | "dl": [(term, text)]}]
   impact    optional highlighted result line
@@ -57,29 +58,49 @@ PROJECTS = [
     ),
     dict(
         slug="pendubot", rank=9, title="Underactuated Pendubot", size="xl", sim=True,
-        short="Two links, one motor. Balancing the free link through the dynamics of the driven one.",
-        when="2026", year="2026", status="In progress",
+        short="A simulated two-link arm with one motor that swings itself up and balances.",
+        when="2026", year="2026", org="With Joyce Xu", status="In progress",
         cats=["controls", "mech", "embedded", "pcb"],
-        tools=["MATLAB", "Simulink", "Embedded C++", "PID", "LQR", "NMPC", "Fuzzy control"],
+        tools=["MATLAB", "Simulink", "Simscape Multibody", "MuJoCo", "Python", "KiCad", "PID", "LQR", "NMPC", "Fuzzy control", "Kalman filter", "Reinforcement learning"],
         cover="pendubot-sketch.jpg",
-        images=[("pendubot-sketch.jpg", "Hand sketch of the Pendubot: controller electronics, motor, encoder and the two-link plant"),
-                ("pendubot-plant.jpg", "Plant diagram of the two links with joint angles and centers of mass"),
+        images=[("pendubot-sketch.jpg", "Concept sketch of the Pendubot: controller electronics, motor, encoders and the two-link arm"),
+                ("pendubot-comparison.png", "Share of starts balanced over time in ideal conditions, for the four controllers and three trainings of the learned one (RL)"),
+                ("pendubot-cad.png", "Draft 3D model of the arm and stand"),
+                ("pendubot-board.png", "3D render of the controller board design"),
+                ("pendubot-plant.jpg", "Sketch of the two links and their centers of mass. It measures link 1 from horizontal, while the simulation measures it from vertical"),
                 ("pendubot-block.jpg", "Closed-loop block diagram: controller, plant, disturbance and state estimate")],
-        summary="The shoulder is driven and the elbow swings free, so the controller has to balance the passive link entirely through the dynamics of the active one. I'm building it to compare four control strategies on the same hardware.",
+        summary="A Pendubot is a two-link arm with a motor at the shoulder and a free elbow. To stand up, it has to steer the link it can't drive by moving the one it can. Joyce Xu and I simulated one and compared four controllers on the same arm: PID, LQR, fuzzy logic and nonlinear MPC (NMPC).",
+        impact="With sensor noise, delay, dry friction and a motor model all switched on, 199 of 200 simulated swing-ups still worked.",
         sections=[
-            {"h": "The design", "list": [
-                "Two equal 6061-T6 aluminum links, each 11 in long, 2 in wide and 1/4 in thick, with masses and inertias taken from CAD.",
-                "Direct drive with link 1 bolted to the motor shaft and no gearbox, which removes backlash at the joint that matters most.",
-                "Absolute encoders on both joints. Encoder 2 rides on link 1 through a flexible coupling so it doesn't side-load its bearings.",
-                "A custom motor-control PCB running a real-time control loop in embedded C++.",
-                "Nonlinear equations of motion and a state-space model, simulated in MATLAB/Simulink before any hardware runs."]},
-            {"h": "Test plan", "ol": [
-                ("Stabilization.", "Start hanging down and compare settling time, overshoot, steady-state error and oscillation."),
-                ("Disturbance rejection.", "Apply a repeatable impulse and measure peak deflection, recovery time and motor torque."),
-                ("Robustness.", "Add mass to a link and see which controller copes with the model being wrong."),
-                ("Compute cost.", "Execution time, jitter and processor load: PID and LQR against NMPC.")]},
-            {"h": "Designing for failure", "p": "Hanging down is the stable rest state, so cutting power is safe. The danger is the fall: link 2 has no rotation limit and can swing hard, and a runaway controller can wind up link 1's encoder cable. The plan: a software limit on link 1, cable strain relief and a cutoff when balance is lost."},
+            {"h": "The model", "p": "The whole project runs in simulation. The links are treated as solid aluminum bars, 11 in long and 0.243 kg each. Those masses, the friction and the 3 N·m motor limit are assumptions rather than measurements."},
+            {"h": "How it works", "ol": [
+                ("Swing up.", "The motor pumps energy into the arm until it can reach the top."),
+                ("Check ahead.", "Before switching to balance, the controller simulates a short time ahead to see if it will hold."),
+                ("Balance.", "One of the four controllers takes over and keeps both links upright.")]},
+            {"h": "What the comparison showed", "list": [
+                "NMPC balanced from the most starts near upright: 76 of 100, against 70 for PID, 68 for fuzzy and 67 for LQR. From a 30° lean, it recovers and the other three fall.",
+                "All four swung up from all 50 starts near hanging. NMPC was fastest, with a median of 1.44 s, and PID slowest, with 5.34 s.",
+                "NMPC loses its lead when its model is wrong. With an unknown 0.4 kg on the end of link 2, PID balanced from 22 of 50 starts and each of the others from 16.",
+                "Swing-up is more sensitive to extra weight. With an unknown 0.2 kg, at most 6 of 20 swing-ups worked for any controller.",
+                "With every realistic effect on, NMPC balanced from 71 of 100 starts, PID from 70, and LQR and fuzzy from 66 each.",
+                "Those results use the default gains, like the demo below. Tuning each controller to settle faster cut the median swing-up from 2.12 to 1.56 s for LQR, 5.34 to 1.46 s for PID, 1.84 to 1.46 s for fuzzy and 1.44 to 1.00 s for NMPC.",
+                "The speed has a cost. The slowest LQR swing-up went from 2.67 to 6.39 s, with link 2 spinning around 9 times. When the torque arrives 20 ms late, tuned NMPC stays up from 18 of 50 starts instead of 32."]},
+            {"h": "A controller that taught itself", "list": [
+                "A small neural network learned to swing up and balance by trial and error in MuJoCo, a separate physics simulator.",
+                "It balanced from all 150 test starts in each of three trainings, both in ideal conditions and with every realistic effect on. Its median swing-up took 0.97 to 1.00 s in ideal conditions.",
+                "It practiced on random starts from ranges that include the test's, so this test suits it. It also settles less exactly, 0.02° to 0.05° from upright.",
+                "It does worse than the others when the torque arrives late, and when balancing an arm that differs a lot from the one it learned on."]},
+            {"h": "Checking the model", "list": [
+                "The same swing-up in MATLAB, Simulink, Simscape Multibody, MuJoCo and C takes the same time to within 0.006 s, for all four controllers.",
+                "Joyce rebuilt the arm in MuJoCo. Its accelerations match the MATLAB equations in all 1,000 random test cases.",
+                "The main checks run automatically on GitHub when the code changes."]},
+            {"h": "Design work", "list": [
+                "A draft 3D model of the arm and stand. Its mass estimates are heavier than the simulated ones and aren't used in the results.",
+                "A stress estimate for link 1: about 8 MPa at most, roughly 1/30 of the aluminum's yield strength. Impacts and fatigue aren't included.",
+                "A 100 × 100 mm, four-layer controller board for the motor and both encoders. The design passes KiCad's rule checks with 0 errors.",
+                "All four controllers in C, written by Joyce and checked against MATLAB. PID, LQR and fuzzy also run at 1 kHz on an emulated version of the board's chip. NMPC is still too slow for that."]},
         ],
+        video="pendubot-launch.mp4", poster="pendubot-launch-poster.jpg", video_h="Watch it",
         docs=[("Mathematical modeling", "pendubot-modeling.pdf"), ("State space and controllers", "pendubot-state-space.pdf")],
     ),
     dict(

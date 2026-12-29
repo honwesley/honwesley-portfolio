@@ -267,7 +267,7 @@ SIM = """<figure class="rig" aria-labelledby="rig-cap">
     <div class="seg" role="group" aria-labelledby="rig-l-start">
       <button type="button" data-reset="down" aria-pressed="false">Hanging</button>
       <button type="button" data-reset="up" aria-pressed="false">Upright</button>
-      <button type="button" data-reset="lean" aria-pressed="false">32° lean</button>
+      <button type="button" data-reset="lean" aria-pressed="false">30° lean</button>
     </div>
     <button type="button" class="start-btn" data-start disabled>Start motor</button>
   </div>
@@ -302,7 +302,7 @@ SIM = """<figure class="rig" aria-labelledby="rig-cap">
     <div><dt>ω₂, rad/s</dt><dd id="t-w2">0.00</dd></div>
     <div><dt>E − E<sub>top</sub>, J</dt><dd id="t-e">0.000</dd></div>
   </dl>
-  <figcaption id="rig-cap">A simulation, not a real machine. It runs at 1 kHz with two equal 11 in aluminum links. The masses, friction and 3 N·m motor limit are assumed, not measured. The motor drives the shoulder only, and the elbow swings free. The controllers don't know about the extra tip mass. The code and the MATLAB results are on <a href="https://github.com/honwesley/pendubot">GitHub</a>.</figcaption>
+  <figcaption id="rig-cap">A simulation, not a real machine. It runs at 1 kHz with two equal 11 in aluminum links. The masses, friction and 3 N·m motor limit are assumed, not measured. The motor drives the shoulder only. The elbow has no motor, just a little friction. The controllers don't know about the extra tip mass. The code and the MATLAB results are on <a href="https://github.com/honwesley/pendubot">GitHub</a>.</figcaption>
 </figure>"""
 
 
@@ -386,11 +386,11 @@ def build_home():
     <div class="showcase-text">
       {label("Interactive engineering", "02", dark=True)}
       <h2 id="sim-h" class="section-h">Explore the control system</h2>
-      <p>This is my Pendubot, running live in your browser: two links, one motor at the shoulder, and a free elbow. Pick a controller and try to knock it over.</p>
+      <p>This is my Pendubot simulation, running live in your browser: two links, one motor at the shoulder, and a free elbow. Pick a controller and try to knock it over.</p>
       <ol class="how">
         <li>Choose PID, LQR, NMPC or fuzzy control.</li>
         <li>Drag link 1, push link 2, or add mass that the controller doesn't know about.</li>
-        <li>Start from a 32° lean. NMPC catches it. The others fall and swing back up.</li>
+        <li>Start from a 30° lean. NMPC catches it. The others fall and swing back up.</li>
       </ol>
       <a class="more-link more-link-dark" href="projects/pendubot.html">Read the Pendubot write-up {ARROW}</a>
     </div>
@@ -506,7 +506,7 @@ def build_project(idx):
 
     video = ""
     if p.get("video"):
-        video = (f'<section class="p-sec"><h2>On track</h2><video class="p-video" controls preload="none" playsinline '
+        video = (f'<section class="p-sec"><h2>{e(p.get("video_h", "On track"))}</h2><video class="p-video" controls preload="none" playsinline '
                  f'poster="{root}assets/img/{p["poster"]}"><source src="{root}assets/video/{p["video"]}" type="video/mp4"></video></section>')
 
     sim = ""
@@ -516,7 +516,7 @@ def build_project(idx):
     <div class="showcase-text">
       {label("Interactive", dark=True)}
       <h2 id="try-h" class="section-h">Try it</h2>
-      <p>The same simulation as my MATLAB model, running in your browser. Pick a controller, then drag link 1 or push link 2. Try the 32° lean: NMPC catches it, while the others fall and swing back up. Extra tip mass shows what happens when the model is wrong.</p>
+      <p>The same simulation as my MATLAB model, running in your browser. Pick a controller, then drag link 1 or push link 2. Try the 30° lean: NMPC catches it, while the others fall and swing back up. Extra tip mass shows what happens when the model is wrong.</p>
     </div>
     {SIM}
   </div>
