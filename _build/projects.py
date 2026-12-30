@@ -14,7 +14,7 @@ Fields
   summary   opening paragraph
   sections  [{"h": heading, "p": text | "list": [...] | "ol": [(bold, text)] | "dl": [(term, text)]}]
   impact    optional highlighted result line
-  docs      [(label, file in assets/docs)]
+  docs      [(label, file in assets/docs, or a full https:// link)]
   size      tile size on the projects grid: "xl", "l" or "m"
   sim       True to embed the live Pendubot simulation on the page
 """
@@ -59,13 +59,16 @@ PROJECTS = [
     dict(
         slug="pendubot", rank=9, title="Underactuated Pendubot", size="xl", sim=True,
         short="A simulated two-link arm with one motor that swings itself up and balances.",
-        when="2026", year="2026", org="With Joyce Xu", status="In progress",
+        when="2026", year="2026", org="With Joyce Xu", status="Version 1.0, simulation only",
         cats=["controls", "mech", "embedded", "pcb"],
         tools=["MATLAB", "Simulink", "Simscape Multibody", "MuJoCo", "Python", "KiCad", "PID", "LQR", "NMPC", "Fuzzy control", "Kalman filter", "Reinforcement learning"],
         cover="pendubot-sketch.jpg",
         images=[("pendubot-sketch.jpg", "Concept sketch of the Pendubot: controller electronics, motor, encoders and the two-link arm"),
                 ("pendubot-comparison.png", "Share of starts balanced over time in ideal conditions, for the four controllers and three trainings of the learned one (RL)"),
+                ("pendubot-recovery.png", "Starting angles each controller can save, from rest. Color is the time to settle, and gray means it fell"),
+                ("pendubot-tuned.png", "Default gains (dotted) against gains tuned to settle faster (solid)"),
                 ("pendubot-cad.png", "Draft 3D model of the arm and stand"),
+                ("pendubot-stress.png", "Estimated stress in link 1 under the largest simulated loads, with the simulated masses (top) and the heavier 3D model masses (bottom)"),
                 ("pendubot-board.png", "3D render of the controller board design"),
                 ("pendubot-plant.jpg", "Sketch of the two links and their centers of mass. It measures link 1 from horizontal, while the simulation measures it from vertical"),
                 ("pendubot-block.jpg", "Closed-loop block diagram: controller, plant, disturbance and state estimate")],
@@ -79,20 +82,24 @@ PROJECTS = [
                 ("Balance.", "One of the four controllers takes over and keeps both links upright.")]},
             {"h": "What the comparison showed", "list": [
                 "NMPC balanced from the most starts near upright: 76 of 100, against 70 for PID, 68 for fuzzy and 67 for LQR. From a 30° lean, it recovers and the other three fall.",
+                "From rest, NMPC saved 46% of a grid of 441 starting angles, PID 43%, and LQR and fuzzy 41% each.",
                 "All four swung up from all 50 starts near hanging. NMPC was fastest, with a median of 1.44 s, and PID slowest, with 5.34 s.",
                 "NMPC loses its lead when its model is wrong. With an unknown 0.4 kg on the end of link 2, PID balanced from 22 of 50 starts and each of the others from 16.",
                 "Swing-up is more sensitive to extra weight. With an unknown 0.2 kg, at most 6 of 20 swing-ups worked for any controller.",
+                "With the arm's masses, lengths, inertias and friction each off by up to 30%, NMPC swung up 91 of 100 different arms, PID 88, LQR 87 and fuzzy 76.",
                 "With every realistic effect on, NMPC balanced from 71 of 100 starts, PID from 70, and LQR and fuzzy from 66 each.",
                 "Those results use the default gains, like the demo below. Tuning each controller to settle faster cut the median swing-up from 2.12 to 1.56 s for LQR, 5.34 to 1.46 s for PID, 1.84 to 1.46 s for fuzzy and 1.44 to 1.00 s for NMPC.",
                 "The speed has a cost. The slowest LQR swing-up went from 2.67 to 6.39 s, with link 2 spinning around 9 times. When the torque arrives 20 ms late, tuned NMPC stays up from 18 of 50 starts instead of 32."]},
             {"h": "A controller that taught itself", "list": [
                 "A small neural network learned to swing up and balance by trial and error in MuJoCo, a separate physics simulator.",
                 "It balanced from all 150 test starts in each of three trainings, both in ideal conditions and with every realistic effect on. Its median swing-up took 0.97 to 1.00 s in ideal conditions.",
+                "It also saved all 441 starting angles on the grid above.",
                 "It practiced on random starts from ranges that include the test's, so this test suits it. It also settles less exactly, 0.02° to 0.05° from upright.",
                 "It does worse than the others when the torque arrives late, and when balancing an arm that differs a lot from the one it learned on."]},
             {"h": "Checking the model", "list": [
                 "The same swing-up in MATLAB, Simulink, Simscape Multibody, MuJoCo and C takes the same time to within 0.006 s, for all four controllers.",
                 "Joyce rebuilt the arm in MuJoCo. Its accelerations match the MATLAB equations in all 1,000 random test cases.",
+                "For version 1.0, the project was downloaded fresh from GitHub, and all 23 of its check scripts passed.",
                 "The main checks run automatically on GitHub when the code changes."]},
             {"h": "Design work", "list": [
                 "A draft 3D model of the arm and stand. Its mass estimates are heavier than the simulated ones and aren't used in the results.",
@@ -101,7 +108,9 @@ PROJECTS = [
                 "All four controllers in C, written by Joyce and checked against MATLAB. PID, LQR and fuzzy also run at 1 kHz on an emulated version of the board's chip. NMPC is still too slow for that."]},
         ],
         video="pendubot-launch.mp4", poster="pendubot-launch-poster.jpg", video_h="Watch it",
-        docs=[("Mathematical modeling", "pendubot-modeling.pdf"), ("State space and controllers", "pendubot-state-space.pdf")],
+        docs=[("Full report", "pendubot-report.pdf"), ("Poster", "pendubot-poster.pdf"), ("Slides", "pendubot-slides.pdf"),
+              ("Code and results", "https://github.com/honwesley/pendubot"),
+              ("Mathematical modeling", "pendubot-modeling.pdf"), ("State space and controllers", "pendubot-state-space.pdf")],
     ),
     dict(
         slug="dc-microgrid-nmpc", rank=9, title="Nonlinear MPC for a DC microgrid", size="l",

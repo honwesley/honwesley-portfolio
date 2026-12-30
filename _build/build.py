@@ -481,8 +481,13 @@ def build_project(idx):
     spec_html = "".join(f"<div><dt>{a}</dt><dd>{e(b)}</dd></div>" for a, b in spec)
     areas = cats_text(p) if "course" not in p["cats"] else ", ".join(CAT[c] for c in p["cats"])
     tools = "".join(f"<li>{e(t)}</li>" for t in p.get("tools", []))
-    docs = "".join(f'<li><a href="{root}assets/docs/{f}"{"" if f.endswith(".pdf") else " download"}>{e(l)} <span>{"PDF" if f.endswith(".pdf") else f.rsplit(".", 1)[-1].upper().replace("KICAD_SCH", "SCH")}</span></a></li>'
-                   for l, f in p.get("docs", []))
+    def doc_item(name, f):
+        if f.startswith("https://"):
+            return f'<li><a href="{f}">{e(name)} <span>{"GitHub" if "//github.com/" in f else "Link"}</span></a></li>'
+        kind = f.rsplit(".", 1)[-1].upper().replace("KICAD_SCH", "SCH")
+        return f'<li><a href="{root}assets/docs/{f}"{"" if f.endswith(".pdf") else " download"}>{e(name)} <span>{kind}</span></a></li>'
+
+    docs = "".join(doc_item(name, f) for name, f in p.get("docs", []))
 
     if p["cover"]:
         cover_alt = next((a for f, a in p["images"] if f == p["cover"]), p["title"])
