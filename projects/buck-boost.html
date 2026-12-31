@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300..500&family=Inter+Tight:wght@400..700&display=swap" rel="stylesheet">
 <script>document.documentElement.classList.add("js");try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;}catch(e){}</script>
-<link rel="stylesheet" href="../styles.css?v=83b14753">
+<link rel="stylesheet" href="../styles.css?v=db11275a">
 </head>
 <body class="pg-project">
 <a class="skip" href="#main">Skip to content</a>
@@ -52,11 +52,11 @@
     <p class="crumb"><a href="../projects.html"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H5M9 5l-5 5 5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>All projects</a></p>
     <header class="p-head">
       <p class="label">Power electronics</p>
-      <h1>Buck–boost power stage study</h1>
+      <h1><span class="wd" style="--w:0">Buck–boost</span> <span class="wd" style="--w:1">power</span> <span class="wd" style="--w:2">stage</span> <span class="wd" style="--w:3">study</span></h1>
       <p class="p-short">Smaller, lower-power 3.3 V rail from a single Li-ion cell, and a plan to prove it.</p>
       <dl class="spec-strip"><div><dt>When</dt><dd>October 2026 to present</dd></div><div><dt>Where</dt><dd>Emergence of Communication Lab, UCLA</dd></div><div><dt>Role</dt><dd>Undergraduate researcher</dd></div></dl>
     </header>
-    <figure class="p-hero-fig"><div class="p-hero fit-contain" style="view-transition-name: p-buck-boost"><picture><source type="image/webp" srcset="../assets/img/eoc-buckboost-800.webp 800w, ../assets/img/eoc-buckboost.webp 1400w" sizes="(min-width: 1280px) 1200px, 100vw"><img src="../assets/img/eoc-buckboost.jpg" alt="Comparison of the TPS63060 and TPS63802 buck-boost regulators" width="1400" height="787" fetchpriority="high"></picture></div><figcaption><span class="idx">Fig. 1</span>Comparison of the TPS63060 and TPS63802 buck-boost regulators</figcaption></figure>
+    <figure class="p-hero-fig"><button class="shot p-hero fit-contain" type="button" data-full="../assets/img/eoc-buckboost.jpg" aria-label="Enlarge figure 1: Comparison of the TPS63060 and TPS63802 buck-boost regulators" style="view-transition-name: p-buck-boost"><picture><source type="image/webp" srcset="../assets/img/eoc-buckboost-800.webp 800w, ../assets/img/eoc-buckboost.webp 1400w" sizes="(min-width: 1280px) 1200px, 100vw"><img src="../assets/img/eoc-buckboost.jpg" alt="Comparison of the TPS63060 and TPS63802 buck-boost regulators" width="1400" height="787" fetchpriority="high"></picture></button><figcaption><span class="idx">Fig. 1</span>Comparison of the TPS63060 and TPS63802 buck-boost regulators</figcaption></figure>
     <div class="p-grid">
       <div class="p-content">
         <p class="p-summary">The board needs a regulated 3.3 V rail from a single-cell Li-ion battery (2.9 to 4.2 V). I evaluated whether a newer regulator could shrink the power stage without giving anything up.</p>
@@ -67,7 +67,7 @@
       <aside class="p-aside" aria-label="Project details">
         <h2>Tools</h2><ul class="toollist"><li>TPS63060</li><li>TPS63802</li><li>Power analyzer</li><li>Electronic load</li><li>Thermal camera</li></ul>
         <h2>Documents</h2><ul class="doclist"><li><a href="../assets/docs/buck-boost-characterization.pdf" target="_blank" rel="noopener noreferrer">Characterization plan <span>PDF</span><span class="sr-only"> (opens in a new tab)</span></a></li></ul>
-        <h2>Rating</h2><p class="rating"><svg class="star-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs><linearGradient id="star-half"><stop offset="50%" class="hs-a"/><stop offset="50%" class="hs-b"/></linearGradient></defs></svg><span class="stars"><svg class="star star-full" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><svg class="star star-full" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><svg class="star star-full" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><svg class="star star-full" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><svg class="star star-full" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><svg class="star star-full" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><svg class="star star-empty" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><svg class="star star-empty" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><svg class="star star-empty" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><svg class="star star-empty" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg></span><span class="rating-num">6/10</span><span class="sr-only"> (6 out of 10)</span></p>
+        <h2>Rating</h2><p class="rating"><svg class="star-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs><linearGradient id="star-half"><stop offset="50%" class="hs-a"/><stop offset="50%" class="hs-b"/></linearGradient></defs></svg><span class="stars"><svg class="star star-full" style="--w:0" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><svg class="star star-full" style="--w:1" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><svg class="star star-full" style="--w:2" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><svg class="star star-full" style="--w:3" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><svg class="star star-full" style="--w:4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><svg class="star star-full" style="--w:5" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><svg class="star star-empty" style="--w:6" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><svg class="star star-empty" style="--w:7" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><svg class="star star-empty" style="--w:8" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><svg class="star star-empty" style="--w:9" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg></span><span class="rating-num">6/10</span><span class="sr-only"> (6 out of 10)</span></p>
       </aside>
     </div>
   </div>
@@ -85,7 +85,7 @@
 <footer class="foot" aria-labelledby="foot-h">
   <div class="foot-in">
     <p class="label label-dark">Contact</p>
-    <h2 id="foot-h">Let's talk hardware.</h2>
+    <h2 id="foot-h"><span class="wd" style="--w:0">Let&#x27;s</span> <span class="wd" style="--w:1">talk</span> <span class="wd" style="--w:2">hardware.</span></h2>
     <p class="foot-lede">Looking for internships and research in power electronics, controls and embedded systems.</p>
     <div class="actions">
       <a class="btn btn-primary" href="mailto:wesleyhon@gmail.com">wesleyhon@gmail.com</a>
@@ -97,10 +97,10 @@
   <p class="fine">© 2026 Wesley Hon</p>
 </footer>
 <dialog id="lightbox" aria-label="Image viewer">
-  <button class="lb-close" type="button">Close</button>
-  <img alt="">
+  <div class="lb-bar"><button class="lb-btn lb-zoom" type="button" aria-pressed="false">Zoom in</button><button class="lb-btn lb-close" type="button">Close</button></div>
+  <div class="lb-view" tabindex="0"><img alt=""></div>
   <p class="lb-cap"></p>
 </dialog>
-<script src="../main.js?v=7e6fe676"></script>
+<script src="../main.js?v=24ae2f06"></script>
 </body>
 </html>

@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300..500&family=Inter+Tight:wght@400..700&display=swap" rel="stylesheet">
 <script>document.documentElement.classList.add("js");try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;}catch(e){}</script>
-<link rel="stylesheet" href="../styles.css?v=83b14753">
+<link rel="stylesheet" href="../styles.css?v=db11275a">
 </head>
 <body class="pg-project">
 <a class="skip" href="#main">Skip to content</a>
@@ -52,11 +52,11 @@
     <p class="crumb"><a href="../projects.html"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H5M9 5l-5 5 5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>All projects</a></p>
     <header class="p-head">
       <p class="label">Embedded, PCB design, Mechanical</p>
-      <h1>xVFA assay automation rig</h1>
+      <h1><span class="wd" style="--w:0">xVFA</span> <span class="wd" style="--w:1">assay</span> <span class="wd" style="--w:2">automation</span> <span class="wd" style="--w:3">rig</span></h1>
       <p class="p-short">A benchtop rig, designed in CAD, that dispenses each step of a paper-based blood test and checks it with a camera.</p>
       <dl class="spec-strip"><div><dt>Where</dt><dd>Ozcan Lab, UCLA</dd></div><div><dt>Role</dt><dd>Undergraduate researcher</dd></div><div><dt>Status</dt><dd>Designed, not yet built</dd></div></dl>
     </header>
-    <figure class="p-hero-fig"><div class="p-hero fit-contain" style="view-transition-name: p-xvfa-automation"><picture><source type="image/webp" srcset="../assets/img/xvfa-rig-800.webp 800w, ../assets/img/xvfa-rig.webp 1400w" sizes="(min-width: 1280px) 1200px, 100vw"><img src="../assets/img/xvfa-rig.png" alt="CAD model without the enclosure: two motors on top, the pusher arm in orange, and the syringe carousel in green" width="1400" height="1500" fetchpriority="high"></picture></div><figcaption><span class="idx">Fig. 1</span>CAD model without the enclosure: two motors on top, the pusher arm in orange, and the syringe carousel in green</figcaption></figure>
+    <figure class="p-hero-fig"><button class="shot p-hero fit-contain" type="button" data-full="../assets/img/xvfa-rig.png" aria-label="Enlarge figure 1: CAD model without the enclosure: two motors on top, the pusher arm in orange, and the syringe carousel in green" style="view-transition-name: p-xvfa-automation"><picture><source type="image/webp" srcset="../assets/img/xvfa-rig-800.webp 800w, ../assets/img/xvfa-rig.webp 1400w" sizes="(min-width: 1280px) 1200px, 100vw"><img src="../assets/img/xvfa-rig.png" alt="CAD model without the enclosure: two motors on top, the pusher arm in orange, and the syringe carousel in green" width="1400" height="1500" fetchpriority="high"></picture></button><figcaption><span class="idx">Fig. 1</span>CAD model without the enclosure: two motors on top, the pusher arm in orange, and the syringe carousel in green</figcaption></figure>
     <div class="p-grid">
       <div class="p-content">
         <p class="p-summary">A multiplexed vertical flow assay (xVFA) is a paper-based blood test that normally needs someone to pipette each liquid and wait. This rig is designed to do the dispensing on its own. A motorized pusher presses syringe plungers, a carousel brings the next syringe over the cartridge, and a camera checks that each liquid has soaked in before the next step.</p>
@@ -67,7 +67,7 @@
       <aside class="p-aside" aria-label="Project details">
         <h2>Tools</h2><ul class="toollist"><li>CadQuery</li><li>Python</li><li>Onshape</li><li>KiCad</li><li>Raspberry Pi Zero 2 W</li><li>TMC2209</li><li>NEMA 8 steppers</li><li>AS5600</li><li>ADS1115</li><li>Camera Module 3 Wide</li></ul>
         
-        <h2>Rating</h2><p class="rating"><svg class="star-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs><linearGradient id="star-half"><stop offset="50%" class="hs-a"/><stop offset="50%" class="hs-b"/></linearGradient></defs></svg><span class="stars"><svg class="star star-full" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><svg class="star star-full" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><svg class="star star-full" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><svg class="star star-full" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><svg class="star star-full" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><svg class="star star-full" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><svg class="star star-full" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><svg class="star star-full" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><svg class="star star-full" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><svg class="star star-full" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg></span><span class="rating-num">10/10</span><span class="sr-only"> (10 out of 10)</span></p>
+        <h2>Rating</h2><p class="rating"><svg class="star-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs><linearGradient id="star-half"><stop offset="50%" class="hs-a"/><stop offset="50%" class="hs-b"/></linearGradient></defs></svg><span class="stars"><svg class="star star-full" style="--w:0" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><svg class="star star-full" style="--w:1" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><svg class="star star-full" style="--w:2" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><svg class="star star-full" style="--w:3" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><svg class="star star-full" style="--w:4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><svg class="star star-full" style="--w:5" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><svg class="star star-full" style="--w:6" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><svg class="star star-full" style="--w:7" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><svg class="star star-full" style="--w:8" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><svg class="star star-full" style="--w:9" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg></span><span class="rating-num">10/10</span><span class="sr-only"> (10 out of 10)</span></p>
       </aside>
     </div>
   </div>
@@ -85,7 +85,7 @@
 <footer class="foot" aria-labelledby="foot-h">
   <div class="foot-in">
     <p class="label label-dark">Contact</p>
-    <h2 id="foot-h">Let's talk hardware.</h2>
+    <h2 id="foot-h"><span class="wd" style="--w:0">Let&#x27;s</span> <span class="wd" style="--w:1">talk</span> <span class="wd" style="--w:2">hardware.</span></h2>
     <p class="foot-lede">Looking for internships and research in power electronics, controls and embedded systems.</p>
     <div class="actions">
       <a class="btn btn-primary" href="mailto:wesleyhon@gmail.com">wesleyhon@gmail.com</a>
@@ -97,10 +97,10 @@
   <p class="fine">© 2026 Wesley Hon</p>
 </footer>
 <dialog id="lightbox" aria-label="Image viewer">
-  <button class="lb-close" type="button">Close</button>
-  <img alt="">
+  <div class="lb-bar"><button class="lb-btn lb-zoom" type="button" aria-pressed="false">Zoom in</button><button class="lb-btn lb-close" type="button">Close</button></div>
+  <div class="lb-view" tabindex="0"><img alt=""></div>
   <p class="lb-cap"></p>
 </dialog>
-<script src="../main.js?v=7e6fe676"></script>
+<script src="../main.js?v=24ae2f06"></script>
 </body>
 </html>

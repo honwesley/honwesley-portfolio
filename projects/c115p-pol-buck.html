@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300..500&family=Inter+Tight:wght@400..700&display=swap" rel="stylesheet">
 <script>document.documentElement.classList.add("js");try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;}catch(e){}</script>
-<link rel="stylesheet" href="../styles.css?v=83b14753">
+<link rel="stylesheet" href="../styles.css?v=db11275a">
 </head>
 <body class="pg-project">
 <a class="skip" href="#main">Skip to content</a>
@@ -52,11 +52,11 @@
     <p class="crumb"><a href="../projects.html"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H5M9 5l-5 5 5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>All projects</a></p>
     <header class="p-head">
       <p class="label">Power electronics, Controls, Coursework</p>
-      <h1>12 V to 1 V, 100 A point-of-load converter</h1>
+      <h1><span class="wd" style="--w:0">12</span> <span class="wd" style="--w:1">V</span> <span class="wd" style="--w:2">to</span> <span class="wd" style="--w:3">1</span> <span class="wd" style="--w:4">V,</span> <span class="wd" style="--w:5">100</span> <span class="wd" style="--w:6">A</span> <span class="wd" style="--w:7">point-of-load</span> <span class="wd" style="--w:8">converter</span></h1>
       <p class="p-short">A five-phase interleaved GaN buck that holds 1.00 V within ±10 mV from 10 to 100 A off a 12 V input.</p>
       <dl class="spec-strip"><div><dt>When</dt><dd>Fall 2026</dd></div><div><dt>Where</dt><dd>ECE C115P final project</dd></div><div><dt>Role</dt><dd>Working alone</dd></div></dl>
     </header>
-    <figure class="p-hero-fig"><div class="p-hero fit-contain" style="view-transition-name: p-c115p-pol-buck"><picture><source type="image/webp" srcset="../assets/img/c115-schematic-800.webp 800w, ../assets/img/c115-schematic.webp 1340w" sizes="(min-width: 1280px) 1200px, 100vw"><img src="../assets/img/c115-schematic.png" alt="One phase and the shared output stage: EPC2067 high- and low-side FETs, two L4 inductors in parallel, and a bank of five C2 capacitors" width="1340" height="527" fetchpriority="high"></picture></div><figcaption><span class="idx">Fig. 1</span>One phase and the shared output stage: EPC2067 high- and low-side FETs, two L4 inductors in parallel, and a bank of five C2 capacitors</figcaption></figure>
+    <figure class="p-hero-fig"><button class="shot p-hero fit-contain" type="button" data-full="../assets/img/c115-schematic.png" aria-label="Enlarge figure 1: One phase and the shared output stage: EPC2067 high- and low-side FETs, two L4 inductors in parallel, and a bank of five C2 capacitors" style="view-transition-name: p-c115p-pol-buck"><picture><source type="image/webp" srcset="../assets/img/c115-schematic-800.webp 800w, ../assets/img/c115-schematic.webp 1340w" sizes="(min-width: 1280px) 1200px, 100vw"><img src="../assets/img/c115-schematic.png" alt="One phase and the shared output stage: EPC2067 high- and low-side FETs, two L4 inductors in parallel, and a bank of five C2 capacitors" width="1340" height="527" fetchpriority="high"></picture></button><figcaption><span class="idx">Fig. 1</span>One phase and the shared output stage: EPC2067 high- and low-side FETs, two L4 inductors in parallel, and a bank of five C2 capacitors</figcaption></figure>
     <div class="p-grid">
       <div class="p-content">
         <p class="p-summary">A data-center point-of-load converter: step an ideal 12 V input down to 1.00 ± 0.01 V at 10, 25, 50, 75 and 100 A, with under 10 mV of output ripple at full load, every FET under its 40 V rating, every inductor under saturation, and at most $50 of parts. The final design is a five-phase interleaved synchronous buck at 600 kHz on EPC2067 GaN FETs, built and verified in PLECS. It meets every requirement at all five loads.</p>
@@ -67,7 +67,7 @@
       <aside class="p-aside" aria-label="Project details">
         <h2>Tools</h2><ul class="toollist"><li>PLECS</li><li>Python</li><li>EPC2067 GaN FETs</li><li>Type-III compensation</li></ul>
         
-        <h2>Rating</h2><p class="rating"><svg class="star-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs><linearGradient id="star-half"><stop offset="50%" class="hs-a"/><stop offset="50%" class="hs-b"/></linearGradient></defs></svg><span class="stars"><svg class="star star-full" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><svg class="star star-full" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><svg class="star star-full" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><svg class="star star-full" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><svg class="star star-full" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><svg class="star star-full" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><svg class="star star-half" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><svg class="star star-empty" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><svg class="star star-empty" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><svg class="star star-empty" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg></span><span class="rating-num">6.5/10</span><span class="sr-only"> (6.5 out of 10)</span></p>
+        <h2>Rating</h2><p class="rating"><svg class="star-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs><linearGradient id="star-half"><stop offset="50%" class="hs-a"/><stop offset="50%" class="hs-b"/></linearGradient></defs></svg><span class="stars"><svg class="star star-full" style="--w:0" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><svg class="star star-full" style="--w:1" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><svg class="star star-full" style="--w:2" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><svg class="star star-full" style="--w:3" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><svg class="star star-full" style="--w:4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><svg class="star star-full" style="--w:5" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><svg class="star star-half" style="--w:6" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><svg class="star star-empty" style="--w:7" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><svg class="star star-empty" style="--w:8" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><svg class="star star-empty" style="--w:9" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg></span><span class="rating-num">6.5/10</span><span class="sr-only"> (6.5 out of 10)</span></p>
       </aside>
     </div>
   </div>
@@ -85,7 +85,7 @@
 <footer class="foot" aria-labelledby="foot-h">
   <div class="foot-in">
     <p class="label label-dark">Contact</p>
-    <h2 id="foot-h">Let's talk hardware.</h2>
+    <h2 id="foot-h"><span class="wd" style="--w:0">Let&#x27;s</span> <span class="wd" style="--w:1">talk</span> <span class="wd" style="--w:2">hardware.</span></h2>
     <p class="foot-lede">Looking for internships and research in power electronics, controls and embedded systems.</p>
     <div class="actions">
       <a class="btn btn-primary" href="mailto:wesleyhon@gmail.com">wesleyhon@gmail.com</a>
@@ -97,10 +97,10 @@
   <p class="fine">© 2026 Wesley Hon</p>
 </footer>
 <dialog id="lightbox" aria-label="Image viewer">
-  <button class="lb-close" type="button">Close</button>
-  <img alt="">
+  <div class="lb-bar"><button class="lb-btn lb-zoom" type="button" aria-pressed="false">Zoom in</button><button class="lb-btn lb-close" type="button">Close</button></div>
+  <div class="lb-view" tabindex="0"><img alt=""></div>
   <p class="lb-cap"></p>
 </dialog>
-<script src="../main.js?v=7e6fe676"></script>
+<script src="../main.js?v=24ae2f06"></script>
 </body>
 </html>

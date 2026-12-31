@@ -11,10 +11,19 @@
   };
   sync();
   btn.addEventListener('click', () => {
-    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
-    try { localStorage.setItem('theme', root.dataset.theme); } catch (e) { /* storage off: still switches for this page */ }
-    sync();
-    document.dispatchEvent(new Event('themechange'));
+    const flip = () => {
+      root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      try { localStorage.setItem('theme', root.dataset.theme); } catch (e) { /* storage off: still switches for this page */ }
+      sync();
+      document.dispatchEvent(new Event('themechange'));
+    };
+    if (!document.startViewTransition || root.classList.contains('theming') || matchMedia('(prefers-reduced-motion: reduce)').matches) { flip(); return; }
+    // the new theme opens in a circle from the switch
+    const r = btn.getBoundingClientRect();
+    root.style.setProperty('--tx', r.left + r.width / 2 + 'px');
+    root.style.setProperty('--ty', r.top + r.height / 2 + 'px');
+    root.classList.add('theming');
+    document.startViewTransition(flip).finished.finally(() => root.classList.remove('theming'));
   });
 })();
 
@@ -587,18 +596,38 @@
   const dlg = document.getElementById('lightbox');
   if (!dlg) return;
   const img = dlg.querySelector('img'), cap = dlg.querySelector('.lb-cap');
+  const view = dlg.querySelector('.lb-view'), zoomBtn = dlg.querySelector('.lb-zoom');
   let opener = null;
+  // Zoom to at least twice the fitted size, keeping the clicked point (or the middle) in view.
+  function zoom(on, fx = .5, fy = .5) {
+    if (on && !img.naturalWidth) return;
+    img.style.width = on ? Math.max(img.naturalWidth, img.clientWidth * 2) + 'px' : '';
+    dlg.classList.toggle('zoomed', on);
+    zoomBtn.setAttribute('aria-pressed', String(on));
+    if (on) {
+      view.scrollLeft = fx * img.offsetWidth - view.clientWidth / 2;
+      view.scrollTop = fy * img.offsetHeight - view.clientHeight / 2;
+    }
+  }
+  zoomBtn.addEventListener('click', () => zoom(!dlg.classList.contains('zoomed')));
+  img.addEventListener('click', (e) => {
+    const r = img.getBoundingClientRect();
+    zoom(!dlg.classList.contains('zoomed'), (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
+  });
   document.querySelectorAll('.shot[data-full]').forEach((btn) => {
     const alt = btn.querySelector('img')?.alt || '';
     btn.setAttribute('aria-label', 'Enlarge: ' + alt);
     btn.addEventListener('click', () => {
-      opener = btn; img.src = btn.dataset.full; img.alt = alt; cap.textContent = alt;
+      zoom(false); opener = btn; img.src = btn.dataset.full; img.alt = alt; cap.textContent = alt;
       dlg.showModal();
     });
   });
   dlg.querySelector('.lb-close').addEventListener('click', () => dlg.close());
   dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
-  dlg.addEventListener('close', () => { img.removeAttribute('src'); opener?.focus(); });
+  dlg.addEventListener('close', () => {
+    opener?.focus();
+    setTimeout(() => { if (!dlg.open) { zoom(false); img.removeAttribute('src'); } }, 260);  // after the fade
+  });
 })();
 
 /* =========================================================
@@ -616,6 +645,7 @@
     const before = new Map(tiles.filter((t) => !t.hidden).map((t) => [t, t.getBoundingClientRect()]));
     tiles.forEach((t) => { t.hidden = filter !== 'all' && !t.dataset.cats.split(' ').includes(filter); });
     count.textContent = tiles.filter((t) => !t.hidden).length;
+    const c = count.parentElement; c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump');
     if (reduce) return;
     tiles.filter((t) => !t.hidden).forEach((t) => {
       t.querySelectorAll('.card-media').forEach((el) => { el.style.animation = 'none'; });
@@ -668,4 +698,79 @@
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', () => { measure(); update(); });
   if (top) new ResizeObserver(() => { measure(); update(); }).observe(top);
+})();
+
+/* =========================================================
+   Motion: scroll reveals, card tilt, closing panel. The look lives in styles.css, section 18.
+   Only what starts below the fold is hidden, so nothing flashes, and without this script
+   everything is simply visible.
+   ========================================================= */
+(() => {
+  if (typeof document === 'undefined' || !('IntersectionObserver' in window)) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  const MEDIA = '.cards-feature .card-media, .fig .shot, .ab-fig .shot, .ab-video video, .p-video';
+  const SIDE = '.did li, .steps li, .how li, .timeline > li, .worklist li';
+  const RISE = '.cards-all .card, .band-head .label, .band-head .section-h, .more-link, .cards-feature .card-body, .showcase-text > *, .rig, ' +
+    '.p-summary, .impact, .p-sec h2, .p-sec > p, .pairs dt, .pairs dd, .p-aside h2, .toollist li, .doclist li, .rating, ' +
+    '.figs-h, .fig figcaption, .ab-fig figcaption, .pn, .sub-h, .awards li, .edu > *, .skills > div, .exp-page > .actions, .ab-head > *, .ab-foot';
+  const fold = innerHeight;
+  const items = [...document.querySelectorAll([MEDIA, SIDE, RISE].join())].filter((el) => el.getBoundingClientRect().top > fold);
+  items.forEach((el) => {
+    if (el.parentElement.closest('.rv')) return;  // a parent already brings it in
+    el.classList.add('rv');
+    if (el.matches(MEDIA)) el.classList.add('rv-media');
+    else if (el.matches(SIDE)) el.classList.add('rv-side');
+  });
+
+  const show = (el, i = 0) => {
+    if (!el.classList.contains('rv') || el.classList.contains('in')) return;
+    io.unobserve(el);
+    const wait = Math.min(i, 8) * 70;
+    el.style.setProperty('--d', wait + 'ms');
+    el.classList.add('in');
+    if (el.matches('.rating')) stars(el);
+    // hand the element back to its own styles, so hover effects work normally
+    setTimeout(() => { el.classList.remove('rv', 'rv-media', 'rv-side', 'in'); el.style.removeProperty('--d'); }, wait + 950);
+  };
+  const stars = (el) => { el.classList.add('stars-in'); };
+  const io = new IntersectionObserver((entries) => {
+    entries.filter((e) => e.isIntersecting).forEach((e, i) => show(e.target, i));
+  }, { rootMargin: '0px 0px -7% 0px' });
+  document.querySelectorAll('.rv').forEach((el) => io.observe(el));
+  // keyboard users never land on something still hidden
+  document.addEventListener('focusin', (e) => { const el = e.target.closest('.rv'); if (el) show(el); });
+
+  const rules = new IntersectionObserver((entries) => entries.forEach((e) => {
+    if (e.isIntersecting) { e.target.classList.remove('undrawn'); rules.unobserve(e.target); }
+  }), { rootMargin: '0px 0px -7% 0px' });
+  document.querySelectorAll('.band-head, .figs-h').forEach((el) => {
+    if (el.getBoundingClientRect().top > fold) { el.classList.add('undrawn'); rules.observe(el); }
+  });
+
+  // The closing panel sits behind the page, so watch the end of the page instead of the panel.
+  const foot = document.querySelector('.foot'), main = document.getElementById('main');
+  if (foot && main && main.getBoundingClientRect().bottom > fold) {
+    foot.classList.add('foot-wait');
+    const go = () => { foot.classList.remove('foot-wait'); foot.classList.add('foot-go'); removeEventListener('scroll', check); };
+    const check = () => { if (main.getBoundingClientRect().bottom < innerHeight * .6) go(); };
+    addEventListener('scroll', check, { passive: true });
+    foot.addEventListener('focusin', go, { once: true });
+  }
+
+  // Cards lean toward the pointer
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    document.querySelectorAll('.card, .plate-fig').forEach((card) => {
+      const m = card.querySelector('.card-media, picture');
+      if (!m) return;
+      card.addEventListener('pointermove', (e) => {
+        const r = card.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+        m.style.setProperty('--ry', (x * 7).toFixed(2) + 'deg');
+        m.style.setProperty('--rx', (-y * 7).toFixed(2) + 'deg');
+        m.style.setProperty('--mx', ((x + .5) * 100).toFixed(1) + '%');
+        m.style.setProperty('--my', ((y + .5) * 100).toFixed(1) + '%');
+      });
+      card.addEventListener('pointerleave', () => ['--rx', '--ry', '--mx', '--my'].forEach((k) => m.style.removeProperty(k)));
+    });
+  }
 })();

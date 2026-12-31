@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300..500&family=Inter+Tight:wght@400..700&display=swap" rel="stylesheet">
 <script>document.documentElement.classList.add("js");try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;}catch(e){}</script>
-<link rel="stylesheet" href="styles.css?v=83b14753">
+<link rel="stylesheet" href="styles.css?v=db11275a">
 </head>
 <body class="pg-experience">
 <a class="skip" href="#main">Skip to content</a>
@@ -49,7 +49,7 @@
 
 <section class="wrap page-head" aria-labelledby="exp-h">
   <p class="label">Résumé, in detail</p>
-  <h1 id="exp-h" class="page-h">Experience</h1>
+  <h1 id="exp-h" class="page-h"><span class="wd" style="--w:0">Experience</span></h1>
 </section>
 <section class="wrap exp-page">
   <ol class="timeline">
@@ -141,7 +141,7 @@
 <footer class="foot" aria-labelledby="foot-h">
   <div class="foot-in">
     <p class="label label-dark">Contact</p>
-    <h2 id="foot-h">Let's talk hardware.</h2>
+    <h2 id="foot-h"><span class="wd" style="--w:0">Let&#x27;s</span> <span class="wd" style="--w:1">talk</span> <span class="wd" style="--w:2">hardware.</span></h2>
     <p class="foot-lede">Looking for internships and research in power electronics, controls and embedded systems.</p>
     <div class="actions">
       <a class="btn btn-primary" href="mailto:wesleyhon@gmail.com">wesleyhon@gmail.com</a>
@@ -153,10 +153,10 @@
   <p class="fine">© 2026 Wesley Hon</p>
 </footer>
 <dialog id="lightbox" aria-label="Image viewer">
-  <button class="lb-close" type="button">Close</button>
-  <img alt="">
+  <div class="lb-bar"><button class="lb-btn lb-zoom" type="button" aria-pressed="false">Zoom in</button><button class="lb-btn lb-close" type="button">Close</button></div>
+  <div class="lb-view" tabindex="0"><img alt=""></div>
   <p class="lb-cap"></p>
 </dialog>
-<script src="main.js?v=7e6fe676"></script>
+<script src="main.js?v=24ae2f06"></script>
 </body>
 </html>

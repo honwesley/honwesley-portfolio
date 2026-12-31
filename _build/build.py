@@ -201,7 +201,7 @@ def _page(title, body, root="", desc=DEFAULT_DESC, current="", path="", image="a
 <footer class="foot" aria-labelledby="foot-h">
   <div class="foot-in">
     <p class="label label-dark">Contact</p>
-    <h2 id="foot-h">Let's talk hardware.</h2>
+    <h2 id="foot-h">{words("Let's talk hardware.")}</h2>
     <p class="foot-lede">Looking for internships and research in power electronics, controls and embedded systems.</p>
     <div class="actions">
       <a class="btn btn-primary" href="mailto:{EMAIL}">{EMAIL}</a>
@@ -213,8 +213,8 @@ def _page(title, body, root="", desc=DEFAULT_DESC, current="", path="", image="a
   <p class="fine">© 2026 Wesley Hon</p>
 </footer>
 <dialog id="lightbox" aria-label="Image viewer">
-  <button class="lb-close" type="button">Close</button>
-  <img alt="">
+  <div class="lb-bar"><button class="lb-btn lb-zoom" type="button" aria-pressed="false">Zoom in</button><button class="lb-btn lb-close" type="button">Close</button></div>
+  <div class="lb-view" tabindex="0"><img alt=""></div>
   <p class="lb-cap"></p>
 </dialog>
 <script src="{root}main.js?v={JS_V}"></script>
@@ -228,6 +228,15 @@ def _page(title, body, root="", desc=DEFAULT_DESC, current="", path="", image="a
 def label(text, idx=None, dark=False):
     n = f'<span class="idx">{idx}</span>' if idx else ""
     return f'<p class="label{" label-dark" if dark else ""}">{n}{e(text)}</p>'
+
+
+def words(text):
+    """Wrap each word in a span, so headings can rise in word by word (styles.css, section 18)."""
+    return " ".join(f'<span class="wd" style="--w:{i}">{e(w)}</span>' for i, w in enumerate(text.split()))
+
+
+def letters(text, start=0):
+    return "".join(f'<span class="ch" style="--w:{i}">{e(c)}</span>' for i, c in enumerate(text, start))
 
 
 def card(p, root="", i=0, heading="h3", eager=False):
@@ -347,7 +356,7 @@ def build_home():
 <section class="hero wrap" aria-labelledby="hero-h">
   <div class="hero-text">
     {label("Electrical engineering, UCLA")}
-    <h1 id="hero-h">Wesley<br>Hon</h1>
+    <h1 id="hero-h" aria-label="Wesley Hon"><span aria-hidden="true">{letters("Wesley")}<br>{letters("Hon", 6)}</span></h1>
     <p class="hero-tag">Power electronics, controls and embedded hardware</p>
     <p class="lede">Electrical engineering at UCLA. I design power converters, the controllers that keep them stable, and the boards they run on, then take them to the bench to see what breaks.</p>
     <div class="actions">
@@ -428,7 +437,7 @@ def build_projects():
     body = f"""
 <section class="wrap page-head" aria-labelledby="pj-h">
   {label("Index of work")}
-  <h1 id="pj-h" class="page-h">Projects</h1>
+  <h1 id="pj-h" class="page-h">{words("Projects")}</h1>
   <p class="page-sub">{len(PROJECTS)} builds, from converter boards to robot arms. Filter by discipline, then open any project for the full write-up.</p>
   <div class="filter-row">
     <div class="chips" role="group" aria-label="Filter projects by discipline">{chips}</div>
@@ -454,7 +463,7 @@ def stars(r):
     out = []
     for i in range(10):
         kind = "full" if r >= i + 1 else ("half" if r >= i + .5 else "empty")
-        out.append(f'<svg class="star star-{kind}" viewBox="0 0 24 24" aria-hidden="true"><path d="{STAR}"/></svg>')
+        out.append(f'<svg class="star star-{kind}" style="--w:{i}" viewBox="0 0 24 24" aria-hidden="true"><path d="{STAR}"/></svg>')
     num = f"{r:g}"
     defs = ('<svg class="star-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs>'
             '<linearGradient id="star-half"><stop offset="50%" class="hs-a"/><stop offset="50%" class="hs-b"/></linearGradient>'
@@ -491,8 +500,8 @@ def build_project(idx):
 
     if p["cover"]:
         cover_alt = next((a for f, a in p["images"] if f == p["cover"]), p["title"])
-        hero = (f'<figure class="p-hero-fig"><div class="p-hero fit-{fit(p["cover"])}" style="view-transition-name: p-{p["slug"]}">'
-                f'{pic("assets/img/" + p["cover"], cover_alt, root, sizes="(min-width: 1280px) 1200px, 100vw", lazy=False, priority=True)}</div>'
+        hero = (f'<figure class="p-hero-fig"><button class="shot p-hero fit-{fit(p["cover"])}" type="button" data-full="{root}assets/img/{p["cover"]}" aria-label="Enlarge figure 1: {e(cover_alt)}" style="view-transition-name: p-{p["slug"]}">'
+                f'{pic("assets/img/" + p["cover"], cover_alt, root, sizes="(min-width: 1280px) 1200px, 100vw", lazy=False, priority=True)}</button>'
                 f'<figcaption><span class="idx">Fig. 1</span>{e(cover_alt)}</figcaption></figure>')
     else:
         hero = ""
@@ -540,7 +549,7 @@ def build_project(idx):
     <p class="crumb"><a href="{root}projects.html"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H5M9 5l-5 5 5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>All projects</a></p>
     <header class="p-head">
       <p class="label">{e(areas)}</p>
-      <h1>{e(p['title'])}</h1>
+      <h1>{words(p['title'])}</h1>
       <p class="p-short">{e(p['short'])}</p>
       {f'<dl class="spec-strip">{spec_html}</dl>' if spec_html else ''}
     </header>
@@ -579,7 +588,7 @@ def build_experience():
     body = f"""
 <section class="wrap page-head" aria-labelledby="exp-h">
   {label("Résumé, in detail")}
-  <h1 id="exp-h" class="page-h">Experience</h1>
+  <h1 id="exp-h" class="page-h">{words("Experience")}</h1>
 </section>
 <section class="wrap exp-page">
   <ol class="timeline">
@@ -725,7 +734,7 @@ def build_about():
 <article class="about-page">
   <div class="wrap page-head">
     {label("Outside the lab")}
-    <h1 class="page-h">About</h1>
+    <h1 class="page-h">{words("About")}</h1>
     <p class="ab-lede">Outside the lab I'm usually outdoors: on a trail, in the pool or on a field, or somewhere high up waiting for the sun to go down.</p>
   </div>
   <figure class="ab-hero">{hero}</figure>
