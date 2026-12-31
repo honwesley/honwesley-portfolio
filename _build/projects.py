@@ -31,29 +31,41 @@ CATEGORIES = [
 PROJECTS = [
     dict(
         slug="xvfa-automation", rank=10, title="xVFA assay automation rig", size="l",
-        short="A Raspberry Pi rig that dispenses, indexes and checks each step of a vertical flow assay with a camera.",
-        when=None, year="2026", org="Ozcan Lab, UCLA", role="Undergraduate researcher", status="In design",
+        short="A benchtop rig, designed in CAD, that dispenses each step of a paper-based blood test and checks it with a camera.",
+        when=None, year="2026", org="Ozcan Lab, UCLA", role="Undergraduate researcher", status="Designed, not yet built",
         cats=["embedded", "pcb", "mech"],
-        tools=["Raspberry Pi 5", "TMC2209", "NEMA 8 steppers", "ADS1115", "Camera Module 3", "Force-sensing resistor"],
-        cover=None,
-        images=[],
-        summary="Design for a rig that runs an xVFA assay on its own. A stepper-driven pusher presses syringe plungers to dispense running buffer and sample, a five-position carousel brings the next syringe under the pusher, and a camera confirms that each fluid has absorbed into the cartridge before the next step starts. A Raspberry Pi 5 runs the sequence.",
+        tools=["CadQuery", "Python", "Onshape", "KiCad", "Raspberry Pi Zero 2 W", "TMC2209", "NEMA 8 steppers", "AS5600", "ADS1115", "Camera Module 3 Wide"],
+        cover="xvfa-rig.png",
+        images=[("xvfa-rig.png", "CAD model without the enclosure: two motors on top, the pusher arm in orange, and the syringe carousel in green"),
+                ("xvfa-section.png", "Section view. The carousel motor turns the central shaft, and the lead screw moves the pusher arm up and down"),
+                ("xvfa-camera.png", "The camera's line of sight in red: lens, 45° mirror, cartridge inlet"),
+                ("xvfa-swap.png", "A syringe lifts out through the front door with the hood still on"),
+                ("xvfa-benches.png", "Eight small benches, so each function can be tested before the full rig is built"),
+                ("xvfa-cables.png", "Planned cable paths in red, used to check clearances and set cable lengths"),
+                ("xvfa-schematic.png", "Functional schematic of the electronics"),
+                ("xvfa-pcb.png", "Draft two-layer controller board, top and bottom")],
+        summary="A multiplexed vertical flow assay (xVFA) is a paper-based blood test that normally needs someone to pipette each liquid and wait. This rig is designed to do the dispensing on its own. A motorized pusher presses syringe plungers, a carousel brings the next syringe over the cartridge, and a camera checks that each liquid has soaked in before the next step.",
+        impact="The CAD passes its own checks with no clashes through a full carousel turn, a full syringe stroke and a syringe swap.",
         sections=[
-            {"h": "How it works", "list": [
-                "A NEMA 8 linear stepper on a 2 mm-lead screw drives the pusher: 0.01 mm per full step, about 0.6 µL on a 3 mL syringe, and finer with microstepping.",
-                "A force-sensing resistor at the pusher tip detects first contact with each plunger, so every dispense is measured from contact whatever the fill height. It also catches jams and bottom-out. An ADS1115 reads it, since the Pi has no analog inputs.",
-                "The carousel indexes 72° per position on a direct-drive NEMA 8 stepper at 1/16 microstepping, which avoids gearbox backlash. An optical interrupter gives it a home position at power-up; after that, its position is tracked by step count.",
-                "A Camera Module 3 Wide views the cartridge inlet through a fold mirror, so it can sit beside the pusher axis. Fixed white and 525 nm green LEDs light the inlet the same way every time, so absorption is checked by comparing frames; 525 nm matches gold nanoparticle absorption.",
-                "TMC2209 drivers set current and microstepping over UART, run quietly, and can sense motor load with StallGuard."]},
-            {"h": "Safety and interlocks", "list": [
-                "Limit switches home the pusher at the top of its travel and stop it before it can drive into the syringe or cartridge.",
-                "A cartridge-present switch: no run starts and nothing dispenses unless a cartridge is seated.",
-                "A lid switch stops motion when the lid opens and confirms the enclosure is light-tight.",
-                "A start/abort button and status LED, so a run needs no computer or display."]},
-            {"h": "Power and the board", "list": [
-                "A single 12 V, 3 A input feeds the motor drivers, and a 5 A step-down regulator makes 5 V for the Pi and camera.",
-                "The first build goes on a Perma-Proto HAT. Once the circuit is validated, a custom two-layer HAT (65 × 56.5 mm) replaces it, with socketed drivers, JST-XH connectors for every motor and sensor, an SS34 reverse-polarity diode, a 2 A resettable fuse and an SMBJ15A TVS on the 12 V rail."]},
-            {"h": "Status", "p": "The parts list for one prototype unit is drafted."},
+            {"h": "How it works", "ol": [
+                ("Load.", "Three 5 mL syringes and a cartridge go in through a magnetic front door."),
+                ("Turn.", "The carousel stops every 60°, alternating between three syringes and three mirrors."),
+                ("Dispense.", "The pusher finds the plunger with a force sensor, then moves a set distance from that point."),
+                ("Check.", "At a mirror stop, the camera looks at the cartridge inlet to see whether the liquid has soaked in.")]},
+            {"h": "Mechanical design", "list": [
+                "The pusher arm rides on the same shaft that turns the carousel. That keeps it from spinning with the lead screw, so it only moves up and down.",
+                "The syringe pushes on the arm off-center, which could jam it. A 40 mm sleeve raises the friction it can take before jamming to 0.30, about twice the 0.15 assumed for the bearings.",
+                "Every dimension comes from one Python file, so a measured part can be changed and the whole rig rebuilt.",
+                "The rig is about 140 × 167 × 313 mm with its enclosure, and most of it is 3D printed."]},
+            {"h": "Sensing and safety", "list": [
+                "Two sensors check the carousel. A magnetic encoder reads the shaft, and an optical sensor reads fins on the carousel plate, so a plate that slips on its shaft can be caught.",
+                "Opening the door cuts both motor drivers in hardware, even if the Raspberry Pi has crashed.",
+                "Limit switches bound the pusher's travel, and another switch detects the cartridge."]},
+            {"h": "Electronics", "list": [
+                "A Raspberry Pi Zero 2 W controls two TMC2209 stepper drivers over a shared serial line.",
+                "A 12 V, 3 A input has a resettable fuse, reverse-polarity diode and surge protection. A regulator makes 5 V for the Pi.",
+                "The draft 65 × 56.5 mm board passed KiCad's rule check with no shorts or unconnected pads. The circuit will be built on perfboard before the board is ordered."]},
+            {"h": "Status and next steps", "p": "This is a design so far: nothing has been printed, wired or tested, and the syringe and cartridge sizes in the CAD are placeholders until the real parts are measured. The test plan has 20 tests. Proposed targets include dispensed volume within 5% and carousel stops within 0.5°. The hardest target is the 100 µL sample, which is only about 0.9 mm of plunger travel in a 5 mL syringe."},
         ],
     ),
     dict(
